@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NIdO3dEUdXEbgtxOxDU1r3sc4Juy3fIcPdU7aqVIsEA='; style-src 'sha256-NvEkjIeYHiTuxtd8pUnyDemsWN5wVRaSH6WU2j6qFGY='; font-src 'none'; img-src 'none'; connect-src 'none'; worker-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2g8rT2o6pXGsZPI2Q9dEeX1hM+eaaDHBFxIUYI9r1Rw='; style-src 'sha256-NvEkjIeYHiTuxtd8pUnyDemsWN5wVRaSH6WU2j6qFGY='; font-src 'none'; img-src 'none'; connect-src 'none'; worker-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GANTREL</title>
@@ -880,11 +880,18 @@ return {CFG, LIMITS, parseSTL, bounds, volumeMM3, splitShells, splitHub, fileInf
 
 /* ROBOT-BEGIN  (original stylized Gantrel built from boxes, links and turned shapes in code; pure math, no DOM, no files, no network, no upstream geometry) */
 const ROBOT = (() => {
-  /* world: x fore-aft (front +), y lateral, z up, millimeters. Body 60 x 64 x 54, wheel 54 dia x 13, hub 39 dia, thigh 52. */
-  const H = [4, 91], K = [38, 52], A = [0, 27];   // hip, knee, wheel axle as [x, z]
-  const METAL = [0.62, 0.64, 0.67], RUBBER = [0.07, 0.07, 0.08], DARK = [0.045, 0.05, 0.06], PCB = [0.05, 0.27, 0.17], GOLD = [0.78, 0.62, 0.24];
+  /* world: x fore-aft (front +), y lateral (left side negative), z up, millimeters, ground at z 0.
+     Every size and position below was measured on the CAD assembly (Hardware/MyElectronics/themes/cache/assembly_mesh.npy,
+     robot frame x fore-aft, y up, z lateral) and moved by X = x + 2.89, Y = 32 - z, Z = y + 47.91, so the wheel axle is at
+     X 0, Z 27 and the ground is under the 54 mm Trail 54 tire (build 2026-12-09.10). The shapes are written here as outlines,
+     arcs and turned profiles with those dimensions; no mesh data is copied. Each themed piece is one printed part: g is its
+     themes.json part group and k the index of its file in that group (L = 0, R = 1, or copy 1 / 2). */
+  const H = [-1.9, 63.41], K = [46.73, 44.77], A = [0, 27];   // hip, knee, wheel axle as [x, z]
+  const T = [15.8, 79.63], Q = [57.94, 49.03];                // rod pivots: top at the column cover, bottom at the calf tip
+  const METAL = [0.62, 0.64, 0.67], STEEL = [0.42, 0.43, 0.46], RUBBER = [0.07, 0.07, 0.08], DARK = [0.045, 0.05, 0.06], PCB = [0.05, 0.27, 0.17],
+    GOLD = [0.78, 0.62, 0.24], COPPER = [0.72, 0.42, 0.2], BLUEPCB = [0.08, 0.2, 0.45], CELL = [0.2, 0.24, 0.3];
   const parts = [];
-  const add = (g, name, ex, o) => { const p = Object.assign({g, name, ex, fix: null, spec: 1, when: '', glass: false, t: []}, o || {}); parts.push(p); return p.t; };
+  const add = (g, name, ex, o) => { const p = Object.assign({g, name, ex, k: -1, fix: null, spec: 1, when: '', glass: false, t: []}, o || {}); parts.push(p); return p.t; };
   const tri = (t, a, b, c) => { t.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); };
   const P3 = (ax, u, v, w) => ax === 'x' ? [w, u, v] : ax === 'y' ? [u, w, v] : [u, v, w];
   function prism(t, ax, poly, lo, hi){   // convex polygon [[u, v], ...] pushed along one axis, with end caps
@@ -896,35 +903,95 @@ const ROBOT = (() => {
       if (i > 0 && i < n - 1){ tri(t, c0, a0, b0); tri(t, c1, a1, b1); }
     }
   }
-  const rect = (u0, u1, v0, v1, c) => c ? [[u0 + c, v0], [u1 - c, v0], [u1, v0 + c], [u1, v1 - c], [u1 - c, v1], [u0 + c, v1], [u0, v1 - c], [u0, v0 + c]] : [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
-  const circ = (cu, cv, r, n) => Array.from({length: n}, (_, i) => [cu + r * Math.cos(i / n * 2 * Math.PI), cv + r * Math.sin(i / n * 2 * Math.PI)]);
-  function stad(p0, p1, r0, r1, n){      // link outline: two round ends joined by straight sides
-    const a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), o = [];
-    for (let i = 0; i <= n; i++){ const b = a - Math.PI / 2 + i / n * Math.PI; o.push([p1[0] + r1 * Math.cos(b), p1[1] + r1 * Math.sin(b)]); }
-    for (let i = 0; i <= n; i++){ const b = a + Math.PI / 2 + i / n * Math.PI; o.push([p0[0] + r0 * Math.cos(b), p0[1] + r0 * Math.sin(b)]); }
-    return o;
+  const box = (t, x0, x1, y0, y1, z0, z1) => prism(t, 'z', [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z0, z1);
+  const rect = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const circ = (cu, cv, r, n, a0) => Array.from({length: n}, (_, i) => { const a = (a0 || 0) + i / n * 2 * Math.PI; return [cu + r * Math.cos(a), cv + r * Math.sin(a)]; });
+  const arc = (c, r, d0, d1, n) => Array.from({length: n + 1}, (_, i) => { const a = (d0 + (d1 - d0) * i / n) * Math.PI / 180; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+  const slot = (p0, p1, r) => { const a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI; return arc(p1, r, a - 90, a + 90, 4).concat(arc(p0, r, a + 90, a + 270, 4)); };
+  const rot = (poly, c, deg) => { const a = deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a); return poly.map(p => [c[0] + (p[0] - c[0]) * cs - (p[1] - c[1]) * sn, c[1] + (p[0] - c[0]) * sn + (p[1] - c[1]) * cs]); };
+  /* outlines with holes: holes are bridged into the outline, then the cap is cut into triangles by ear clipping */
+  const area2 = p => { let a = 0; for (let i = 0; i < p.length; i++){ const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a; };
+  const orient = (p, wantCCW) => (area2(p) > 0) === wantCCW ? p.slice() : p.slice().reverse();
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const crosses = (a, b, c, d) => { const d1 = cross(a, b, c), d2 = cross(a, b, d), d3 = cross(c, d, a), d4 = cross(c, d, b);
+    return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) && ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9)); };
+  const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  function tess(outer, holes){
+    let P = orient(outer, true);
+    const hs = (holes || []).map(h => orient(h, false)).sort((a, b) => Math.max(...b.map(p => p[0])) - Math.max(...a.map(p => p[0])));
+    const all = [P].concat(hs);
+    for (const h of hs){
+      let mi = 0; for (let i = 1; i < h.length; i++) if (h[i][0] > h[mi][0]) mi = i;
+      const M = h[mi], edges = [];
+      for (const q of all.concat([P])) for (let i = 0; i < q.length; i++) edges.push([q[i], q[(i + 1) % q.length]]);
+      const cand = P.map((p, i) => [(p[0] - M[0]) ** 2 + (p[1] - M[1]) ** 2, i]).sort((a, b) => a[0] - b[0]);
+      let bi = cand[0][1];
+      for (const [, i] of cand) if (!edges.some(([a, b]) => crosses(M, P[i], a, b))){ bi = i; break; }
+      P = P.slice(0, bi + 1).concat(h.slice(mi), h.slice(0, mi), [M, P[bi]], P.slice(bi + 1));
+    }
+    const out = [], V = P.slice();
+    for (let guard = 0; V.length > 3 && guard < 100000; guard++){
+      let cut = false;
+      for (let i = 0; i < V.length && !cut; i++){
+        const a = V[(i + V.length - 1) % V.length], b = V[i], c = V[(i + 1) % V.length];
+        if (cross(a, b, c) <= 1e-10) continue;
+        let inside = false;
+        for (const p of V){
+          if (same(p, a) || same(p, b) || same(p, c)) continue;
+          if (cross(a, b, p) > 1e-9 && cross(b, c, p) > 1e-9 && cross(c, a, p) > 1e-9){ inside = true; break; }
+        }
+        if (inside) continue;
+        out.push([a, b, c]); V.splice(i, 1); cut = true;
+      }
+      if (!cut) V.splice(0, 1);   // only collinear leftovers remain
+    }
+    if (V.length === 3) out.push(V);
+    return out;
   }
-  function lathe(t, c, prof, n){         // profile [[radius, y], ...] turned about the lateral axis through c = [x, z]
+  function ext(t, ax, outer, holes, lo, hi){   // any simple outline (with holes) pushed along one axis
+    for (const [a, b, c] of tess(outer, holes)){
+      tri(t, P3(ax, a[0], a[1], lo), P3(ax, b[0], b[1], lo), P3(ax, c[0], c[1], lo));
+      tri(t, P3(ax, a[0], a[1], hi), P3(ax, b[0], b[1], hi), P3(ax, c[0], c[1], hi));
+    }
+    for (const q of [outer].concat(holes || [])) for (let i = 0; i < q.length; i++){
+      const a = q[i], b = q[(i + 1) % q.length], a0 = P3(ax, a[0], a[1], lo), a1 = P3(ax, a[0], a[1], hi), b0 = P3(ax, b[0], b[1], lo), b1 = P3(ax, b[0], b[1], hi);
+      tri(t, a0, b0, b1); tri(t, a0, b1, a1);
+    }
+  }
+  function lathe(t, c, prof, n, a0, a1){  // profile [[radius, y], ...] turned about the lateral axis through c = [x, z]
+    const s0 = a0 === undefined ? 0 : a0, s1 = a1 === undefined ? 2 * Math.PI : a1;
     for (let i = 0; i < n; i++){
-      const a0 = i / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const b0 = s0 + (s1 - s0) * i / n, b1 = s0 + (s1 - s0) * (i + 1) / n, c0 = Math.cos(b0), sn0 = Math.sin(b0), c1 = Math.cos(b1), sn1 = Math.sin(b1);
       for (let k = 0; k < prof.length - 1; k++){
         const r0 = prof[k][0], y0 = prof[k][1], r1 = prof[k + 1][0], y1 = prof[k + 1][1];
-        const p = [c[0] + r0 * c0, y0, c[1] + r0 * s0], q = [c[0] + r0 * c1, y0, c[1] + r0 * s1], r = [c[0] + r1 * c1, y1, c[1] + r1 * s1], s = [c[0] + r1 * c0, y1, c[1] + r1 * s0];
+        const p = [c[0] + r0 * c0, y0, c[1] + r0 * sn0], q = [c[0] + r0 * c1, y0, c[1] + r0 * sn1], r = [c[0] + r1 * c1, y1, c[1] + r1 * sn1], s = [c[0] + r1 * c0, y1, c[1] + r1 * sn0];
         if (r0 > 0) tri(t, p, q, r);
         if (r1 > 0) tri(t, p, r, s);
       }
     }
+  }
+  function vcyl(t, x, y, r, z0, z1, n){ prism(t, 'z', circ(x, y, r, n || 12), z0, z1); }   // upright round post
+  function beam(t, p0, p1, w, h){        // flat strip from p0 to p1 (x, y, z), w wide (mostly up), h thick
+    const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], L = Math.hypot(d[0], d[1], d[2]);
+    const u = [d[0] / L, d[1] / L, d[2] / L], up = [0, 0, 1], dt = up[0] * u[0] + up[1] * u[1] + up[2] * u[2];
+    let v = [up[0] - dt * u[0], up[1] - dt * u[1], up[2] - dt * u[2]]; const m = Math.hypot(v[0], v[1], v[2]); v = v.map(x => x / m);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const P = (p, a, b) => [p[0] + v[0] * a + n[0] * b, p[1] + v[1] * a + n[1] * b, p[2] + v[2] * a + n[2] * b];
+    const c = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+    for (let i = 0; i < 4; i++){ const a = c[i], b = c[(i + 1) % 4]; tri(t, P(p0, a[0], a[1]), P(p0, b[0], b[1]), P(p1, b[0], b[1])); tri(t, P(p0, a[0], a[1]), P(p1, b[0], b[1]), P(p1, a[0], a[1])); }
+    tri(t, P(p0, -w / 2, -h / 2), P(p0, w / 2, -h / 2), P(p0, w / 2, h / 2)); tri(t, P(p0, -w / 2, -h / 2), P(p0, w / 2, h / 2), P(p0, -w / 2, h / 2));
+    tri(t, P(p1, -w / 2, -h / 2), P(p1, w / 2, -h / 2), P(p1, w / 2, h / 2)); tri(t, P(p1, -w / 2, -h / 2), P(p1, w / 2, h / 2), P(p1, -w / 2, h / 2));
   }
   function rrect(x0, x1, y0, y1, r, n){  // rounded rectangle outline, 4 * (n + 1) points
     const o = [], cs = [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]];
     for (const [cx, cy, q] of cs) for (let i = 0; i <= n; i++){ const a = (q + i / n) * Math.PI / 2; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
     return o;
   }
-  function canopy(t){                    // clear cover: 59.5 long x 59 wide, 26 above the deck, 3 degree draft, rounded corners and top edge
-    const z0 = 121, wall = 17.5, R = 8.5, layers = [[0, z0], [wall * Math.tan(3 * Math.PI / 180), z0 + wall]];
-    const d0 = layers[1][0];
-    for (let i = 1; i <= 6; i++){ const a = i / 6 * Math.PI / 2; layers.push([d0 + R * (1 - Math.cos(a)), z0 + wall + R * Math.sin(a)]); }
-    const ring = (d, z) => rrect(-19.75 + d, 39.75 - d, -29.5 + d, 29.5 - d, Math.max(13 - d, 3), 7).map(p => [p[0], p[1], z]);
+  function canopy(t){                    // clear cover, build 2026-12-09.12: mold x -28.11..34.89, y -29..29 (robot frame), base z 85.51, top 103.91,
+    const z0 = 85.51, d = 0.75, top = 103.91 + d, R = 6 + d, tn = Math.tan(3 * Math.PI / 180);   // 3 degree draft, vertical corners R6, top edge R6, 0.75 sheet
+    const zs = top - R, layers = [[0, z0], [(zs - z0) * tn, zs]];
+    for (let i = 1; i <= 7; i++){ const a = i / 7 * Math.PI / 2; layers.push([layers[1][0] + R * (1 - Math.cos(a)), zs + R * Math.sin(a)]); }
+    const ring = (q, z) => rrect(-28.11 - d + q, 34.89 + d - q, -29 - d + q, 29 + d - q, Math.max(R - q, 0.6), 7).map(p => [p[0], p[1], z]);
     let prev = ring(layers[0][0], layers[0][1]);
     for (let k = 1; k < layers.length; k++){
       const cur = ring(layers[k][0], layers[k][1]), n = cur.length;
@@ -934,48 +1001,219 @@ const ROBOT = (() => {
     for (let i = 1; i < prev.length - 1; i++) tri(t, prev[0], prev[i], prev[i + 1]);
   }
 
-  /* body */
-  prism(add('base', '', [0, 0, 0]), 'y', rect(-18, 38, 66, 116, 5), -29, 29);
-  prism(add('bottom', '', [0, 0, -18]), 'z', rect(-17, 37, -27, 27, 4), 62, 66);
-  prism(add('motor', '', [-18, 0, 0]), 'x', rect(-22, 22, 72, 110, 4), -23, -18);
-  prism(add('deck', '', [0, 0, 14]), 'z', rect(-20, 40, -32, 32, 6), 118, 121);
-  const sh = add('shell', '', [0, 0, 40], {when: 'shell'});
-  prism(sh, 'y', [[-12, 121], [31, 121], [28, 134], [21, 139], [-5, 139], [-10, 134]], -26, 26);
-  prism(sh, 'y', [[-2, 139], [17, 139], [15, 142.5], [0, 142.5]], -15, 15);
-  prism(add('fuse', '', [-14, 0, 24]), 'z', rect(-19.5, -14, -8, 8, 1), 121, 127);
-  const mg = add('mag', '', [0, 0, 24]);
-  for (const s of [1, -1]) prism(mg, 'z', circ(36, s * 28, 3.2, 20), 121, 124.5);
-  const cc = add('ccov', '', [18, 0, 0]);
-  for (const s of [1, -1]) prism(cc, 'z', circ(38.5, s * 24.5, 3.6, 20), 66, 116);
-  prism(add(null, 'Sensor lens', [12, 0, 0], {fix: DARK, spec: 1.8}), 'x', rect(-14, 14, 92, 104, 3), 38, 39.2);
-  /* what shows through the clear cover (drawn only with the clear cover) */
-  const EL = {when: 'clear', ex: [0, 0, 18]};
-  prism(add(null, 'Electronics', EL.ex, {fix: PCB, when: 'clear'}), 'z', rect(-10, 30, -22, 22, 2), 122, 123.6);
-  prism(add(null, 'Electronics', EL.ex, {fix: DARK, when: 'clear', spec: 1.6}), 'z', rect(4, 18, -8, 8, 0), 123.6, 126);
-  prism(add(null, 'Electronics', EL.ex, {fix: METAL, when: 'clear', spec: 1.6}), 'z', rect(-7, 1, 6, 19, 1), 123.6, 127);
-  const gd = add(null, 'Electronics', EL.ex, {fix: GOLD, when: 'clear', spec: 1.6});
-  for (let i = 0; i < 8; i++) prism(gd, 'z', rect(-8 + i * 4.6, -6 + i * 4.6, -20.5, -18.5, 0), 123.6, 130);
-  prism(add(null, 'Electronics', EL.ex, {fix: [0.1, 0.16, 0.3], when: 'clear'}), 'z', rect(21, 28, -12, 14, 1), 123.6, 131);
-  canopy(add('shell', '', [0, 0, 40], {when: 'clear', glass: true}));
-
-  /* legs and wheels, mirrored */
-  for (const s of [1, -1]){
-    const Y = (a, b) => s > 0 ? [a, b] : [-b, -a], L = prof => prof.map(p => [p[0], s * p[1]]);
-    prism(add('side', '', [0, s * 20, 0]), 'y', rect(-20, 40, 64, 118, 7), ...Y(29, 32));
-    lathe(add('motor', '', [0, s * 10, 0]), H, L([[15, 32], [15, 33.2], [0, 33.2]]), 32);
-    prism(add('calf', '', [0, s * 22, 0]), 'y', stad(K, A, 7, 8.5, 14), ...Y(27, 32.6));
-    prism(add('rod', '', [0, s * 31, 0]), 'y', stad([-9, 80], [25, 44], 2.8, 2.8, 8), ...Y(33.2, 36));
-    prism(add('thigh', '', [0, s * 40, 0]), 'y', stad(H, K, 9.5, 7, 14), ...Y(33.2, 38));
-    prism(add('tcov', '', [0, s * 54, 0]), 'y', stad(H, K, 7, 4.8, 14), ...Y(38, 40));
-    const bolt = add(null, 'Bolt', [0, s * 54, 0], {fix: METAL, spec: 1.8});
-    lathe(bolt, H, L([[2.6, 40], [2.6, 41.2], [0, 41.2]]), 12); lathe(bolt, K, L([[2.2, 40], [2.2, 41.2], [0, 41.2]]), 12);
-    lathe(add(null, 'Motor', [0, s * 8, 0], {fix: METAL, spec: 1.6}), A, L([[0, 12], [9, 12], [11, 13.5], [11, 27]]), 32);
-    lathe(add(null, 'Tire (soft rubber, always dark)', [0, s * 64, 0], {fix: RUBBER, spec: 0.4}), A,
-      L([[19.5, 34], [25, 34], [27, 36], [27, 39.5], [26, 40], [26, 41], [27, 41.5], [27, 45], [25, 47], [19.5, 47]]), 56);
-    lathe(add('hub', '', [0, s * 78, 0]), A, L([[0, 34.6], [19.5, 34.6], [19.5, 46.4], [14.5, 46.4], [12.5, 43], [5, 43], [5, 47.5], [0, 47.5]]), 48);
-    lathe(add('ring', '', [0, s * 94, 0]), A, L([[14.5, 46.4], [14.5, 49.2], [17, 49.2], [18, 48.2], [18, 46.4]]), 48);
+  /* ---------------- body (center parts) ---------------- */
+  // BodyBase: rear block, outline from the section at the center plane, 60 wide
+  ext(add('base', 'BodyBase', [-24, 0, 0], {k: 0}), 'y', [[-29.25, 63.62], [-29.25, 55.21], [-26.42, 52.39], [-23.45, 52.38], [-23.45, 49.41], [-22.13, 49.41], [-22.13, 56.41],
+    [-20.51, 56.41], [-20.51, 49.41], [-19.2, 49.41], [-19.2, 74.41], [-26.69, 74.41], [-29.25, 71.85]], [], -30, 30);
+  { // bottom panel: 3 mm plate with the leg cut-outs and screw holes, ribbed box under it
+    const t = add('bottom', 'Bottom panel', [0, 0, -18], {k: 0});
+    const R = [[-24.09, 0], [-23.45, 1.82], [-23.45, 23.18], [-24.09, 25.4], [-23.45, 26.82], [-23.45, 30], [-12.1, 30]].concat(arc([-4.6, 30.05], 7.5, 180, 360, 10).slice(1, -1),
+      [[2.9, 30], [14.4, 30]], arc([18.3, 29.9], 3.9, 180, 325, 7).slice(1, -1), [[21.6, 27.6], [27.49, 27.51], [29.07, 26.27], [29.3, 24.27], [27.43, 20.07], [26.8, 15.79], [27.06, 6.47], [29.4, 0]]);
+    const outl = R.concat(R.slice(1, -1).reverse().map(p => [p[0], -p[1]]));   // round cut-outs for the legs at both sides
+    const holes = [[-21.4, 25], [-21.4, 0], [-21.4, -25], [6.3, 15], [6.3, -15], [26.8, 25], [26.8, -25], [26.8, 0]].map(([x, y]) => circ(x, y, 1.1, 8)).concat([slot([-15.1, 0], [-4.8, 0], 0.98)]);
+    ext(t, 'z', outl, holes, 46.41, 49.41);
+    const ribs = [[-23.11, 18.5], [-0.11, 18.5], [-0.11, 11], [-23.11, 11], [-23.11, 9], [-0.11, 9], [-0.11, 1], [-2.61, 1], [-2.61, -1], [-0.11, -1], [-0.11, -9], [-23.11, -9],
+      [-23.11, -11], [-0.11, -11], [-0.11, -18.5], [-23.11, -18.5], [-23.11, -20.5], [22.89, -20.5], [22.89, 20.5], [-23.11, 20.5]];
+    const pockets = [rect(1.89, 12.39, 1, 9), rect(1.89, 12.39, -9, -1), rect(14.39, 20.89, 1, 9), rect(14.39, 20.89, -9, -1), rect(1.89, 12.39, 11, 18.5), rect(1.89, 12.39, -18.5, -11), rect(14.39, 20.89, 11, 18.5), rect(14.39, 20.89, -18.5, -11)];
+    ext(t, 'z', ribs, pockets, 42.41, 46.41);
   }
-  return {H, K, A, parts: parts.map(p => ({g: p.g, name: p.name, ex: p.ex, fix: p.fix, spec: p.spec, when: p.when, glass: p.glass, pos: new Float32Array(p.t)}))};
+  { // MotorBase: 5 mm plate between the two hip gearmotors, two shaft openings
+    const t = add('motor', 'MotorBase', [10, 0, 0], {k: 0});
+    ext(t, 'x', [[-21.5, 57.41], [21.5, 57.41], [21.5, 58.82], [17.5, 58.82], [17.5, 61], [21.5, 61], [21.5, 65.82], [17.5, 65.82], [17.5, 68], [21.5, 68], [21.5, 69.41],
+      [-21.5, 69.41], [-21.5, 68], [-17.5, 68], [-17.5, 65.82], [-21.5, 65.82], [-21.5, 61], [-17.5, 61], [-17.5, 58.82], [-21.5, 58.82]], [circ(8.6, 63.41, 3.45, 14), circ(-8.6, 63.41, 3.45, 14)], 3.8, 8.8);
+  }
+  { // DeckPlate .8: 1 mm plate with the standoff ears and holes, rib frame on top, raised board tray on two posts
+    const t = add('deck', 'DeckPlate', [0, 0, 16], {k: 0});
+    const ear = s => arc([27.45, s * 25], 2.45, 90, -90, 6);
+    const outl = [[24.8, -29.75], [-25.27, -29.75], [-26.11, -29.22], [-26.65, -27.85], [-26.65, 27.85], [-26.11, 29.22], [-25.27, 29.75], [24.8, 29.75], [24.86, 28.74], [25.55, 27.83]]
+      .concat(ear(1), [[25.55, 22.17], [24.8, 20.87], [24.8, -20.88], [25.55, -22.17]], ear(-1), [[25.55, -27.83], [24.83, -28.93]]);
+    const holes = [[1.3, 27.4], [1.3, 7.4], [1.3, -7.4], [1.3, -27.4], [22.3, 27.4], [22.3, 7.4], [22.3, -7.4], [22.3, -27.4], [-21.7, 15], [-21.7, -15]].map(([x, y]) => circ(x, y, 1.1, 8))
+      .concat([slot([26.6, 25], [28.3, 25], 0.75), slot([26.6, -25], [28.3, -25], 0.75), rect(-8.6, -5.9, 2.75, 4.15), rect(-8.6, -5.9, -3.85, -2.45), rect(16.3, 19.3, 3.8, 5.2), rect(16.3, 19.3, -5.2, -3.85), rect(-4.7, -1.2, -3.85, 4.15)]);
+    ext(t, 'z', outl, holes, 74.71, 75.71);
+    const frame = [[-1, -5.25], [-1, -4.05], [-8.7, -4.05], [-8.7, -7.1], [-12, -7.1], [-12, 10.1], [-8.7, 10.1], [-8.7, 4.35], [-1, 4.35], [-1, 5.25], [20.34, 5.35], [22.36, 4.55], [24.8, 6.09],
+      [24.8, 8.61], [24.1, 9.49], [24.1, 25.21], [24.8, 26.66], [24.8, 28.61], [24.1, 29.55], [-0.95, 29.55], [-0.95, 15.95], [-5.07, 15.23], [-5.09, 11.3], [-19, 11.3], [-19, 10.1], [-16.15, 10.1],
+      [-16.1, -8.3], [-1, -8.35], [-0.95, -29.55], [24.1, -29.55], [24.8, -28.61], [24.8, -26.66], [24.1, -25.21], [24.1, -9.49], [24.8, -8.61], [24.8, -6.09], [22.36, -4.55], [20.34, -5.35]];
+    ext(t, 'z', frame, [[1.3, 27.4], [1.3, 7.4], [1.3, -7.4], [1.3, -27.4], [22.3, 27.4], [22.3, 7.4], [22.3, -7.4], [22.3, -27.4]].map(([x, y]) => circ(x, y, 1.1, 8)), 75.71, 77.31);
+    box(t, -20.45, -19.25, 17.35, 29.35, 75.71, 77.31); box(t, -18.65, -17.45, -18.85, -8.85, 75.71, 77.31); box(t, -26.65, -25.45, -27.85, -19.19, 75.71, 77.31);
+    box(t, -8.7, -1, -8.3, -4.05, 77.31, 84); box(t, -8.7, -1, 4.35, 10.15, 77.31, 84);
+    ext(t, 'z', [[-1, -10.25], [-1, -5.13], [3.5, -5.13], [3.5, -10.25], [12.3, -10.25], [12.3, 10.15], [3.5, 10.15], [3.5, 5.13], [-1, 5.13], [-1, 10.15], [-8.7, 10.15], [-8.7, 4.35],
+      [-5, 4.35], [-5, -4.05], [-8.7, -4.05], [-8.7, -8.3], [-5, -8.3], [-5, -10.25]], [], 84, 88.01);
+  }
+  { // TopShellRaised .1: 3 mm top plate on two 5.4 mm side rails, front ears over the standoffs
+    const t = add('shell', 'TopShellRaised', [0, 0, 40], {k: 0, when: 'shell'});
+    const top = [[-3.86, 33.4], [2.54, 33.4], [2.54, 29], [22.6, 29], [25.25, 30.55], [27.21, 30.79], [30.34, 29.59], [32.17, 27.13], [32.6, 25.2], [31.74, 21.96], [29.48, 19.88], [27.67, 19.26],
+      [26.98, 14.23], [21.41, 8.6], [19.45, 5.11], [19.09, 3.62]];
+    const outl = top.concat(top.slice().reverse().map(p => [p[0], -p[1]]));
+    ext(t, 'z', outl, [circ(26.8, 25, 2.2, 10), circ(26.8, -25, 2.2, 10), circ(5.0, 10.4, 0.65, 6), circ(10.0, 10.4, 0.65, 6)], 93.41, 96.41);
+    for (const s of [1, -1]){
+      const rail = [[-3.86, 16.5], [25.81, 16.5], [25.81, 15], [27.3, 15], [27.3, 19.22], [30.51, 20.54], [32.37, 23.37], [32.41, 26.36], [31.58, 28.29], [29.28, 30.2], [27.26, 30.78],
+        [24.33, 30.2], [22.6, 29], [2.54, 29], [2.54, 33.4], [-3.86, 33.4]].map(p => [p[0], s * p[1]]);
+      ext(t, 'z', rail, [circ(26.8, s * 25, 4.4, 14)], 88.01, 93.41);
+      box(t, -3.86, 2.54, ...(s > 0 ? [29, 30] : [-30, -29]), 83.91, 88.01); box(t, -3.86, 2.54, ...(s > 0 ? [31.9, 33.4] : [-33.4, -31.9]), 83.91, 88.01);   // tabs that hook over the side panels
+      box(t, -3.86, 2.54, ...(s > 0 ? [30, 31.9] : [-31.9, -30]), 87.01, 88.01);
+    }
+  }
+  // FuseClip .2: base tray under the belly, sloped front wall with two raised tabs, two pegs into the bottom panel
+  {
+    const t = add('fuse', 'FuseClip', [12, 0, -26], {k: 0});
+    ext(t, 'z', [[-0.31, -18.2], [17.39, -18.2], [17.39, -21.1], [24.89, -21.1], [24.89, -19.7], [32.05, -19.7], [32.05, 19.7], [24.89, 19.7], [24.89, 21.1], [17.39, 21.1], [17.39, 18.2], [-0.31, 18.2]],
+      [circ(6.3, 15, 1.1, 8), circ(6.3, -15, 1.1, 8)], 36.91, 41.91);
+    ext(t, 'x', [[-19.7, 41.91], [19.7, 41.91], [19.7, 51.91], [15, 51.91], [15, 57.95], [9.5, 57.95], [9.5, 52.41], [-9.5, 52.41], [-9.5, 57.95], [-15, 57.95], [-15, 51.91], [-19.7, 51.91]],
+      [rect(-1.83, 1.83, 46.31, 49.51), rect(10.75, 13.75, 53.46, 55.26), rect(-13.75, -10.75, 53.46, 55.26)], 27.58, 33.29);
+    for (const s of [1, -1]){ prism(t, 'z', circ(6.3, s * 15, 2.9, 12), 41.91, 46.31); }
+  }
+  /* not printed: battery, fuse holder, metal columns and standoffs, screws, electronics */
+  box(add(null, 'Battery pack (not printed)', [16, 0, -2], {fix: CELL, spec: 1.2}), 9.3, 25, -30, 30, 49.41, 70.41);
+  {
+    const t = add(null, 'Fuse holder (not printed, estimated size)', [26, 0, -10], {fix: DARK, spec: 1.4});
+    box(t, 31.74, 41.74, -8.5, 8.5, 45.91, 67.91);
+    for (const s of [1, -1]) lathe(t, [36.76, 53.91], [[0, s * 8.5], [3.48, s * 8.5], [3.48, s * 28], [0, s * 28]], 10);
+  }
+  {
+    const t = add(null, 'Columns and standoffs (metal, not printed)', [0, 0, 0], {fix: METAL, spec: 1.8});
+    for (const s of [1, -1]){ vcyl(t, 26.8, s * 25, 1.75, 49.41, 74.41, 6); vcyl(t, 27.3, s * 25, 2.0, 76.01, 94.01, 6); }
+    const h = add(null, 'Screw heads (M2, not printed)', [0, 0, 40], {fix: STEEL, spec: 1.8});
+    for (const s of [1, -1]) vcyl(h, 27.3, s * 25, 1.9, 96.41, 97.71, 10);
+  }
+  box(add(null, 'Power button board (Pololu #2812, not printed, estimated size)', [0, 0, 44], {fix: BLUEPCB, spec: 1.2}), -2.61, 17.69, -12.7, 12.7, 96.41, 97.91);
+  vcyl(add(null, 'Power button (not printed)', [0, 0, 44], {fix: DARK, spec: 1.6}), 7.5, 0, 3, 97.91, 101.98, 14);
+  /* electronics boxes as placed in the assembly (drawn only under the clear cover) */
+  const EL = [0, 0, 22], elx = (fix, name) => add(null, name || 'Electronics', EL, {fix, when: 'clear', spec: 1.5});
+  { const e = elx(PCB); box(e, -0.7, 24.3, -29.35, -5.35, 78.01, 79.6); box(e, -0.7, 24.3, 5.35, 29.35, 78.01, 79.6); box(e, -14.2, 24.8, -15.5, 15.5, 88.01, 89.6); }
+  { const e = elx(DARK); box(e, 4, 14, -26, -9, 79.6, 83.01); box(e, 4, 14, 8.35, 25.35, 79.6, 83.01); box(e, -14.2, 24.8, -15.5, -10.45, 87.01, 88.01); box(e, -14.2, 24.8, 10.45, 15.5, 87.01, 88.01); }
+  { const e = elx(BLUEPCB); box(e, 12.64, 22.8, -3.85, 3.77, 76.01, 81.01); box(e, -0.6, 12.4, -5, 5, 76.01, 80.01); box(e, -17.2, -1.2, -29.55, -8.55, 76.01, 80.01);
+    box(e, -19, -1.2, 11.55, 29.35, 76.01, 85.01); box(e, -26.56, -16.4, -8.25, 9.53, 76.01, 82.01); box(e, -25.22, -17.6, -29.35, -19.19, 76.01, 81.01); box(e, -0.7, 24.8, 15.75, 22.45, 83.21, 86.01); }
+  { const e = elx(METAL); box(e, 13.4, 25.4, -9.85, 9.85, 85.01, 88.01); box(e, 2, 16, -9, 9, 89.6, 92.81); }
+  { const e = elx(GOLD); for (let i = 0; i < 8; i++){ box(e, -12 + i * 2.54, -11 + i * 2.54, -14.6, -12.6, 89.6, 91.2); box(e, -12 + i * 2.54, -11 + i * 2.54, 12.6, 14.6, 89.6, 91.2); } }
+  canopy(add('shell', 'Clear top cover (vacuum formed, replaces the printed top shell)', [0, 0, 40], {when: 'clear', glass: true}));
+
+  /* ---------------- legs and wheels, mirrored: s = -1 is the left side (files *_L), s = 1 the right ---------------- */
+  for (const s of [-1, 1]){
+    const LR = s < 0 ? 'L' : 'R', k = s < 0 ? 0 : 1;
+    const Y = (a, b) => s > 0 ? [a, b] : [-b, -a], L = prof => prof.map(p => [p[0], s * p[1]]);
+    { // side panel: 2 mm plate with the round hip opening, a C-shaped boss around the hip and a top lip
+      const t = add('side', 'Side panel ' + LR, [0, s * 22, 0], {k});
+      const plate = [[22.3, 56.63], [21.62, 53.2], [19.92, 50.15], [12.54, 44.4], [11.22, 43.92], [9.85, 44.22], [5.92, 46.66], [3.97, 46.99], [-22.13, 48.13], [-28.45, 54.44],
+        [-28.45, 72.66], [-21.44, 79.66], [-16.18, 83.18], [-9.98, 84.41], [2.94, 84.41], [13.18, 87.71], [17.96, 87.84], [22.05, 85.37], [24.16, 81.08], [24.24, 78.67], [22.45, 72]];
+      const slots = [0, 5, 10].map(dz => slot([-21.1, 60.3 + dz], [-17.55, 58.25 + dz], 0.95));
+      ext(t, 'y', plate, [circ(H[0], H[1], 11.78, 28), circ(T[0], T[1], 1.2, 8), circ(-25.95, 60.9, 1.1, 8), circ(-25.95, 70.9, 1.1, 8), circ(-21.7, 52.9, 1.1, 8)].concat(slots), ...Y(30, 32));
+      const boss = [[4.94, 85.06], [2.94, 84.41], [-13.14, 84.1], [-18.99, 81.68], [-23.51, 77.6], [-23.51, 55.91], [-19.01, 55.91], [-19.01, 47.99], [-5.6, 47.4], [-4.81, 50.84]]
+        .concat(arc(H, 12.9, 257, 62, 16).slice(1, -1), [[4.15, 74.8], [6.69, 79.58]]);
+      ext(t, 'y', boss, slots, ...Y(32, 35.5));
+      ext(t, 'y', [[3.27, 84.52], [-9.98, 84.41], [-16.18, 83.18], [-18.99, 81.68], [-23.51, 77.6], [-23.51, 73.61], [-14.96, 73.61], [-13.65, 72.58], [-8.72, 76.64], [-4.26, 78.08],
+        [1.75, 77.85], [5.09, 76.57], [6.69, 79.62], [4.94, 85.06]], [], ...Y(35.5, 38));
+      ext(t, 'y', [[-16.46, 47.88], [-12.89, 47.72], [-10.45, 51.2], [-12.24, 52.68], [-15.18, 56.65], [-16.62, 55.91], [-19.01, 55.91], [-19.01, 47.99]], [], ...Y(35.5, 38));
+    }
+    // column cover: turned boss on the side panel, front top; the rod's top pivot screw runs through it
+    lathe(add('ccov', 'Column cover ' + (k + 1), [0, s * 34, 6], {k}), T, L([[1.75, 32], [8.47, 32], [8.47, 34.1], [7.69, 35.1], [6.67, 36.1], [6.04, 37.1], [5.97, 37.6], [5.97, 40.7], [1.75, 40.7], [1.75, 32]]), 28);
+    { // rod: top eye on the column cover, bottom eye on the calf tip, counterbored top eye
+      const t = add('rod', 'Rod ' + LR, [0, s * 46, 8], {k});
+      ext(t, 'y', [[62.95, 49.04], [62.81, 56.32], [61.7, 58.43], [33, 78.6], [25.6, 80.14], [19.32, 84.48], [16.19, 85.61], [12.94, 84.91], [10.57, 82.58], [9.93, 80.74], [10.11, 77.7],
+        [12, 74.97], [15.06, 73.67], [16.74, 73.7], [19.83, 74.67], [22.93, 74.4], [51, 55.1], [52.78, 52.86], [53.27, 47.28], [54.9, 45.07], [57.46, 44.06], [60.16, 44.55], [62.2, 46.4]],
+        [circ(T[0], T[1], 3, 14), circ(Q[0], Q[1], 3, 14)], ...Y(40.8, 42.8));
+      const bar = [[62.95, 53.41], [62.84, 52.44], [61.44, 52.04], [59.17, 53.47], [56.48, 53.39], [53.89, 55.31], [45.89, 58.66], [22.93, 74.4], [19.83, 74.67], [16.74, 73.7], [13.44, 74.1],
+        [12, 74.97], [10.11, 77.7], [9.88, 80.18], [10.57, 82.58], [12.94, 84.91], [16.19, 85.61], [19.32, 84.48], [25.6, 80.14], [32.6, 78.84], [60.81, 59.23], [62.81, 56.32]];
+      ext(t, 'y', bar, [circ(T[0], T[1], 3, 14)], ...Y(42.8, 44.3));
+      ext(t, 'y', bar, [circ(T[0], T[1], 4.5, 16)], ...Y(44.3, 46.8));
+    }
+    { // thigh: blade from the hip ring to the knee, hip ring inboard
+      const t = add('thigh', 'Thigh ' + LR, [0, s * 40, 0], {k});
+      ext(t, 'y', [[50.54, 48.01], [43.89, 54.58], [35.35, 60.65], [29.81, 63.45], [14.15, 68.95], [-0.01, 74.75], [-3.28, 74.83], [-6.44, 73.98], [-7.97, 73.04], [-11.43, 69.85], [-12.86, 66.9],
+        [-13.4, 63.67], [-13.19, 61.89], [-11.72, 57.41], [-9.63, 54.89], [-8.15, 53.89], [-3.8, 52.07], [-0.53, 51.99], [5.89, 53.87], [9.37, 54.33], [12.89, 54.18], [16.32, 53.41],
+        [25.47, 50.49], [33.23, 47.38], [37.81, 44.89], [43.64, 40.85], [46.33, 39.79], [49.18, 40.41], [51.19, 42.51], [51.7, 45.38]],
+        [circ(H[0], H[1], 9.1, 22), circ(27.6, 57.3, 1.8, 8), circ(14.55, 65.75, 1.8, 8), circ(11.75, 57.05, 1.8, 8), circ(K[0], K[1], 2.05, 10)], ...Y(33, 36));
+      ext(t, 'y', circ(H[0], H[1], 11.45, 28), [circ(H[0], H[1], 1.1, 8)].concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => circ(H[0] + 6.05 * Math.cos((116 + 45 * i) * Math.PI / 180), H[1] + 6.05 * Math.sin((116 + 45 * i) * Math.PI / 180), 0.6, 6))), ...Y(36, 36.6));   // servo horn face
+      lathe(t, K, L([[3.0, 36], [4.9, 36], [4.9, 36.6], [3.0, 36.6], [3.0, 36]]), 16);
+      lathe(t, H, L([[9.1, 30.1], [11.45, 30.1], [11.45, 33], [9.1, 33], [9.1, 30.1]]), 28);
+    }
+    { // thigh cover: hollow cover over the hip and the thigh, outer face in two pieces, rounded rim
+      const t = add('tcov', 'Thigh cover ' + LR, [0, s * 56, 0], {k});
+      ext(t, 'y', arc(H, 14, 283, 66, 22).concat([[15.28, 68.34], [27.43, 64.44], [34.35, 61.19], [34.1, 60.28], [29.5, 50.0], [28.99, 49.31], [13.74, 53.93], [6.86, 52]]),
+        [circ(H[0], H[1], 0.8, 6)], ...Y(36.1, 42.3));
+      const hipFace = [[8.17, 55.04], [0.58, 51.93], [-2.39, 51.71], [-6.13, 52.45], [-9.1, 54.12], [-11.46, 56.57], [-12.83, 59.22], [-13.64, 62.95], [-13.28, 66.33], [-12.14, 69.08],
+        [-9.81, 72.1], [-6.99, 74], [-4.14, 74.89], [-0.33, 75.05], [2.94, 74.12], [7.96, 71.2], [14.89, 68.32], [16.09, 67.02], [15.89, 66.54]];
+      const kneeFace = [[27.8, 50.74], [29.69, 54.95], [31.68, 57.7], [34.22, 60.17], [36, 60.09], [40.99, 56.76], [48.32, 50.24], [51.18, 46.71], [51.51, 43.91], [50.23, 41.41], [49.1, 40.54],
+        [46.35, 39.94], [44.96, 40.26], [34.05, 47.14], [28.7, 49.52]];
+      const shrink = (p, c, d) => p.map(q => { const dx = q[0] - c[0], dz = q[1] - c[1], m = Math.hypot(dx, dz) || 1; return [q[0] - dx / m * d, q[1] - dz / m * d]; });
+      ext(t, 'y', hipFace, [circ(H[0], H[1], 1.4, 8)], ...Y(42.3, 45.8)); ext(t, 'y', shrink(hipFace, [-1.5, 63], 1.0), [circ(H[0], H[1], 1.4, 8)], ...Y(45.8, 46.8));
+      ext(t, 'y', kneeFace, [circ(K[0], K[1], 3.45, 14)], ...Y(42.3, 45.8)); ext(t, 'y', shrink(kneeFace, [42, 49], 0.8), [circ(K[0], K[1], 3.45, 14)], ...Y(45.8, 46.8));
+    }
+    { // calf v2: motor plate round the wheel axle, two struts, the arm to the knee and the rod tip, an outer fin
+      const t = add('calf', 'Calf ' + LR, [0, s * 30, -6], {k});
+      ext(t, 'y', [[-14.25, 28.5], [-14.72, 31.54], [-14.12, 33.27], [-12.74, 34.47], [-10.02, 35.12], [-5.85, 38.5], [-1.41, 39.82], [4.45, 39.72], [10.9, 40.54], [13.69, 37.73], [16.17, 33.4],
+        [17.26, 29.13], [17.14, 24.11], [11.69, 20.37], [7.47, 16.48], [3.88, 14.69], [-0.4, 14.1], [-3.43, 14.56], [-6.24, 15.71], [-9.01, 15.29], [-10.74, 15.89], [-11.94, 17.27]],
+        [[[-6.37, 22.16], [-5.65, 18.12], [-3.67, 16.88], [-2.11, 17.1], [-0.24, 18.75], [3.54, 19.82], [5.23, 20.86], [8.15, 21], [9.47, 21.87], [10.12, 23.31], [9.91, 24.85], [8.06, 27.17],
+          [7.71, 29.11], [6, 32.66], [6, 35.14], [5.12, 36.47], [3.67, 37.12], [2.1, 36.89], [-0.17, 35.06], [-2.12, 34.71], [-5.66, 33], [-8.13, 33], [-9.45, 32.14], [-10.11, 30.72],
+          [-9.91, 29.14], [-8.25, 27.24]], circ(-3.9, 37.3, 0.55, 6), circ(3.9, 16.7, 0.55, 6), circ(8.75, 35.15, 0.75, 6), circ(-8.75, 18.8, 0.75, 6)], ...Y(22.6, 27));
+      ext(t, 'y', [[1.2, 39.84], [-2.52, 39.63], [-5.62, 38.6], [-8.38, 36.8], [-10.59, 34.34], [-12.14, 31.3], [-12.88, 27.19], [-12.49, 23.8], [-10.85, 20.01], [-11.03, 18.05], [-10.27, 16.96],
+        [-9.04, 16.44], [-7.72, 16.66], [-3.35, 14.54], [0.03, 14.1], [3.51, 14.58], [6.7, 15.98], [13.54, 21.86], [20.37, 25.9], [19.82, 31.79], [18.36, 35.87], [14.28, 41.55], [6.71, 39.84]],
+        [circ(0, 27, 5.0, 16)].concat([[3.3, 34.3], [-7.3, 30.3], [-3.3, 19.7], [7.3, 23.7]].map(([x, z]) => circ(x, z, 1.4, 8))), ...Y(27, 29.5));
+      ext(t, 'y', [[19.9, 25.45], [22.49, 26.46], [22.84, 28.31], [24.19, 30.19], [23.97, 31.56], [13.88, 27.73], [12.93, 21.68]], [], ...Y(29.5, 37));
+      ext(t, 'y', [[7.38, 38.66], [6.26, 39.79], [13.13, 41.13], [16.42, 42.38], [17.75, 41.3], [20.22, 40.65], [20.95, 39.51], [10.86, 35.67]], [], ...Y(29.5, 37));
+      ext(t, 'y', [[9.67, 44.32], [9.76, 43.72], [13.27, 41.08], [16.1, 37.73], [18.1, 33.83], [19.18, 29.58], [19.1, 23.91], [20.67, 23.73], [22.23, 24.79], [22.9, 28.46], [24.73, 30.66],
+        [48.56, 40.12], [53.53, 44.4], [59.84, 44.68], [61.91, 46.41], [62.7, 49], [62.26, 50.95], [61.06, 52.63], [59.29, 53.56], [57.23, 53.73], [54.79, 52.58], [53.27, 50.63], [51.34, 49.45],
+        [45, 49.46], [21.42, 40.82], [19.47, 40.73], [17.61, 41.38], [12.34, 45.73], [10.72, 45.58]], [circ(K[0], K[1], 2.0, 10), circ(Q[0], Q[1], 0.8, 6)], ...Y(37, 40.8));
+      ext(t, 'y', [[9.67, 44.32], [9.75, 43.74], [13.39, 40.97], [16.18, 37.61], [18.14, 33.71], [19.19, 29.48], [19.1, 23.91], [20.68, 23.73], [22.18, 24.72], [22.93, 28.53], [24.78, 30.69],
+        [48.56, 40.12], [50.48, 41.46], [51.99, 43.48], [52.14, 45.19], [51.49, 47.37], [50.04, 49.07], [46.16, 49.74], [20.9, 40.7], [17.59, 41.39], [12.34, 45.73], [10.72, 45.58]],
+        [circ(K[0], K[1], 2.0, 10)], ...Y(40.8, 42.3));
+      ext(t, 'y', [[9.67, 44.32], [9.73, 43.76], [13.55, 40.81], [16.29, 37.44], [18.2, 33.55], [19.21, 29.33], [19.1, 23.91], [21.29, 23.91], [22.45, 25.55], [22.22, 30.54], [21.2, 34.53],
+        [19.13, 38.84], [16.44, 42.36], [12.83, 45.48], [11.24, 45.78]], [], ...Y(42.3, 47.6));
+    }
+    // magnet holder (7.6 OD x 3.2) on the wheel motor shaft tip, facing the encoder board; placed from the docs, not in the assembly
+    lathe(add('mag', 'Magnet holder ' + (k + 1), [0, s * 14, -6], {k}), A, L([[1.5, 23.2], [3.8, 23.2], [3.8, 26.4], [1.5, 26.4], [1.5, 23.2]]), 16);
+    { // encoder board (AS5600, 25.4 x 17.8, turned 8.5 degrees) on the inboard face of the calf
+      const e = add(null, 'Encoder board AS5600 (not printed)', [0, s * 10, -6], {fix: BLUEPCB, spec: 1.3});
+      ext(e, 'y', rot(rect(-12.7, 12.7, 18.1, 35.9), A, 8.5), [], ...Y(21, 22.6));
+      const sh = add(null, 'Screws (not printed)', [0, s * 10, -6], {fix: STEEL, spec: 1.8});
+      lathe(sh, [8.76, 35.16], L([[0, 19.2], [2.3, 19.2], [2.3, 21], [0, 21]]), 10); lathe(sh, [-8.76, 18.82], L([[0, 19.2], [2.3, 19.2], [2.3, 21], [0, 21]]), 10);
+    }
+    { // pivots: knee pin and bearings, rod pivot pins, bearings and big-head M2 screws, hip flange and coupler
+      const m = add(null, 'Pins, bearings and screws (not printed)', [0, s * 46, 8], {fix: STEEL, spec: 1.8});
+      lathe(m, K, L([[0, 32.6], [2, 32.6], [2, 44.6], [0, 44.6]]), 12);
+      lathe(m, K, L([[2, 42.7], [3.49, 42.7], [3.49, 45.2], [2, 45.2]]), 14); lathe(m, K, L([[2, 34.1], [3.49, 34.1], [3.49, 36.6], [2, 36.6]]), 14);
+      lathe(m, T, L([[1.5, 40.8], [2.99, 40.8], [2.99, 44.8], [1.5, 44.8]]), 12); lathe(m, T, L([[0, 44.8], [3.5, 44.8], [3.5, 46.3], [0, 46.3]]), 14);
+      lathe(m, Q, L([[0, 39.8], [1.49, 39.8], [1.49, 42.8], [0, 42.8]]), 10); lathe(m, Q, L([[1.5, 40.8], [2.99, 40.8], [2.99, 42.8], [1.5, 42.8]]), 12);
+      lathe(m, Q, L([[0, 42.8], [3.5, 42.8], [3.5, 44.3], [0, 44.3]]), 14);
+      const f = add(null, 'Hip gearmotor flange and coupler (metal, not printed)', [0, s * 16, 0], {fix: METAL, spec: 1.6});
+      lathe(f, H, L([[0, 16.75], [4.6, 16.75], [4.6, 29.6], [8.98, 29.6], [8.98, 34.1], [0, 34.1]]), 22);
+    }
+    { // wheel motor, 2208 gimbal outrunner: spoked base with Ø16 screw circle, stator windings, rotor bell with an end groove, shaft boss, flat cable
+      const ex = [0, s * 50, -6], fx = {fix: [0.18, 0.18, 0.2], spec: 1.7};
+      const base = add(null, 'Wheel motor 2208 gimbal (not printed)', ex, fx);
+      lathe(base, A, L([[11.7, 29.6], [13.85, 29.6], [13.85, 32.1], [11.7, 32.1], [11.7, 29.6]]), 32);
+      lathe(base, A, L([[1.4, 27.73], [2.47, 27.73], [2.47, 29.6], [6.57, 29.6], [6.57, 31.1], [2.47, 31.1], [2.47, 34.6], [1.4, 34.6]]), 20);
+      for (let i = 0; i < 4; i++){   // four curved spokes from the center disc to the ring, screw bosses between them
+        const a = i * Math.PI / 2 + 0.35, sp = [[6.2, -1.6], [11.9, -2.6], [11.9, 2.6], [6.2, 1.6]].map(([r, w]) => [A[0] + r * Math.cos(a) - w * Math.sin(a), A[1] + r * Math.sin(a) + w * Math.cos(a)]);
+        prism(base, 'y', sp, ...Y(29.6, 31.1));
+        const b = a + Math.PI / 4; prism(base, 'y', circ(A[0] + 7.95 * Math.cos(b), A[1] + 7.95 * Math.sin(b), 1.6, 8), ...Y(29.6, 31.1));
+      }
+      const sector = (r0, r1, a0, a1) => [[r0, a0], [r1, a0], [r1, a1], [r0, a1]].map(([r, a]) => [A[0] + r * Math.cos(a), A[1] + r * Math.sin(a)]);
+      for (let i = 0; i < 12; i++){ const a = i / 12 * 2 * Math.PI; prism(base, 'y', sector(11.7, 13.85, a - 0.12, a + 0.12), ...Y(34.7, 36.5)); }   // stator tooth ends
+      lathe(add(null, 'Wheel motor windings (not printed)', ex, {fix: COPPER, spec: 1.4}), A, L([[6.2, 32.1], [10.1, 32.1], [10.1, 45.8], [6.2, 45.8]]), 24);
+      const bell = add(null, 'Wheel motor rotor bell (not printed)', ex, {fix: [0.55, 0.57, 0.6], spec: 2.0});
+      lathe(bell, A, L([[11.23, 36.95], [13.74, 37.15], [13.74, 44.4], [13.4, 44.6], [13.74, 44.8], [13.74, 51.85], [9.19, 53.85], [4.12, 53.87], [3.79, 55.35], [0, 55.35]]), 32);
+      beam(add(null, 'Wheel motor cable (not printed)', ex, {fix: DARK, spec: 0.8}), [13.5, s * 33.8, 32.6], [28.6, s * 45.8, 36.5], 6, 1.4);
+    }
+    // hub (KH866 build 2026-12-08.1): sleeve over the motor bell, tire seat, outer face
+    lathe(add('hub', 'Hub ' + (k + 1), [0, s * 80, -4], {k}), A, L([[14.73, 37.8], [16.4, 37.8], [17, 38.4], [17, 43.4], [18, 46], [18, 48.4], [19.6, 49.25], [19.6, 53.8], [17.9, 54],
+      [17.06, 55.1], [17, 63.9], [16.7, 64.2], [6.87, 64.2], [6.87, 55.45], [4.95, 55.45], [4.95, 53.85], [12, 54.2], [13.88, 52.6], [13.88, 39.07], [14.73, 37.8]]), 40);
+    { // clamp ring: cup over the outer face, rim over the tire bead, six screw holes on a 26 mm circle
+      const t = add('ring', 'Hub clamp ring ' + (k + 1), [0, s * 100, -4], {k});
+      lathe(t, A, L([[17.2, 57.42], [19.6, 57.42], [19.6, 64.2], [17.6, 64.2], [17.6, 58.2], [17.2, 57.42]]), 40);
+      const face = circ(A[0], A[1], 19.6, 40), holes = [circ(A[0], A[1], 6, 16)];
+      for (let i = 0; i < 6; i++){ const a = (-8.9 + i * 60) * Math.PI / 180; holes.push(circ(A[0] + 13 * Math.cos(a), A[1] + 13 * Math.sin(a), 1.68, 8)); }
+      ext(t, 'y', face, holes, ...Y(64.2, 72.6));
+    }
+    { // tire: Trail 54 (54 x 13), inner bead, center groove and two staggered rows of tread lugs
+      const t = add(null, 'Tire Trail 54 (TPU, not a color part)', [0, s * 66, -4], {fix: RUBBER, spec: 0.4});
+      lathe(t, A, L([[20.2, 49.1], [24.6, 49.1], [25.75, 50.2], [25.75, 60.9], [24.6, 62.1], [20.2, 62.1], [20.2, 57.4], [16.8, 57.4], [16.8, 55.6], [18.6, 53.9], [20.2, 53.3], [20.2, 49.1]]), 48);
+      for (const [y0, y1, off] of [[50.2, 55.2, 0], [56.4, 60.9, 5]]) for (let i = 0; i < 36; i++){
+        const a0 = (i * 10 + off) * Math.PI / 180, a1 = a0 + 6.8 * Math.PI / 180;
+        prism(t, 'y', [[25.6, a0], [27, a0], [27, a1], [25.6, a1]].map(([r, a]) => [A[0] + r * Math.cos(a), A[1] + r * Math.sin(a)]), ...Y(y0, y1));
+      }
+    }
+  }
+  return {H, K, A, T, Q, parts: parts.map(p => ({g: p.g, name: p.name, k: p.k, ex: p.ex, fix: p.fix, spec: p.spec, when: p.when, glass: p.glass, pos: new Float32Array(p.t)}))};
 })();
 /* ROBOT-END */
 
@@ -1001,7 +1239,8 @@ const friendly = g => own(FRIENDLY, g) ? FRIENDLY[g] : own(CFG.parts, g) ? CFG.p
 /* clear top cover (concept): tint name -> [r, g, b, opacity] */
 const TINTS = {clear: [0.86, 0.95, 1.0, 0.13], smoke: [0.1, 0.1, 0.12, 0.5], amber: [1.0, 0.6, 0.12, 0.3], blue: [0.25, 0.6, 1.0, 0.28], green: [0.55, 0.95, 0.3, 0.26]};
 const COVER_NOTE = 'Concept cover: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. ' +
-  'It takes the place of the printed top shell so the electronics show through. No cover files are included yet.';
+  'It takes the place of the printed top shell so the electronics show through. The cover and mold are modeled as build 2026-12-09.12 ' +
+  '(TopCover_ClearPETG_0.75mm_2026-12-09.12 and TopCover_Mold_2026-12-09.12, STL and STEP); print the mold, not the cover. They are kept with the project files, not in this app.';
 
 function h(tag, props, ...kids){
   const e = document.createElement(tag);
@@ -1143,7 +1382,7 @@ function recompute(){
   if (!res.plates.length && !msgs.length) msgs.push(GROUPS.every(skipped)
     ? ['w', 'Every part group is marked printed (or set to 0 copies): there is nothing to plate. Untick a group in PARTS to export it.']
     : ['w', 'Load your STL files to build plates (FILES tab, or drop them anywhere).']);
-  if (S.cover === 'clear') msgs.push(['w', 'Clear top cover: there are no print files for the clear cover yet. The printed top shell is still in the plates; tick it as PRINTED in PARTS to leave it out.']);
+  if (S.cover === 'clear') msgs.push(['w', 'Clear top cover: the cover is vacuum formed, not printed. Print its mold, TopCover_Mold_2026-12-09.12 (kept with the project files, not in this app). The printed top shell is still in the plates; tick it as PRINTED in PARTS to leave it out.']);
   if (ok && res.plates.length) msgs.push(['g', res.plates.length + ' plates ready. Spool check passed.']);
   if (S.plate >= res.plates.length) S.plate = -1;
   R = {plates: res.plates, use: res.use, missing: res.missing, msgs, ok: ok && res.plates.length > 0, colors};
@@ -1666,7 +1905,7 @@ const rgb = hx => [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255);
 const cv = $('gl');
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 let gl = null, prog = null, UL = null, OBJ = [], RB = [], FLOOR = null, BEDBUF = null, LINEBUF = null, bedN = 0, lineN = 0;
-const CAM = {robot: {yaw: 0.78, pitch: 0.24, dist: 340, target: [8, 0, 58]}, plate: {yaw: -2.1, pitch: 0.75, dist: 500, target: [110, 110, 0]}};
+const CAM = {robot: {yaw: 0.78, pitch: 0.24, dist: 340, target: [14, 0, 50]}, plate: {yaw: -2.1, pitch: 0.75, dist: 500, target: [110, 110, 0]}};
 const camOf = () => S.view === 'robot' ? CAM.robot : CAM.plate;
 const FOV = 0.62;
 let VIEWCAM = null, EX = 0, SH = 0, selT = 0, raf = 0, lastT = 0;
@@ -1919,7 +2158,7 @@ cv.addEventListener('pointermove', e => {
     const p = pick(x, y), tip = $('tip'), r = $('stage').getBoundingClientRect();
     setHover(p && p.g ? p.g : null); cv.classList.toggle('hot', !!(p && p.g));
     if (!p){ tip.classList.add('hide'); return; }
-    tip.replaceChildren(...[p.g ? (p.glass ? 'Clear top cover' : friendly(p.g)) : p.name, p.g ? h('b', {text: '  tap to recolor'}) : null].filter(Boolean));
+    tip.replaceChildren(...[p.g ? (p.glass ? 'Clear top cover' : friendly(p.g) + ' \u00b7 ' + p.name) : p.name, p.g ? h('b', {text: '  tap to recolor'}) : null].filter(Boolean));
     tip.style.left = (x - r.left) + 'px'; tip.style.top = (y - r.top) + 'px'; tip.classList.remove('hide');
   }, 40);
 });

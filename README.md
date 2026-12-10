@@ -31,7 +31,7 @@ The robot on screen is an original stylized model drawn by the app itself from s
 
 ## Clear top cover
 
-The clear cover is a concept: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. It takes the place of the printed top shell. No cover files are included yet, so the print files still hold the printed top shell.
+The clear cover is a concept: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. It takes the place of the printed top shell. The cover and its mold are modeled as build 2026-12-09.12 (TopCover_ClearPETG_0.75mm_2026-12-09.12 and TopCover_Mold_2026-12-09.12, STL and STEP). They are kept with the project files and are not included here; print the mold and vacuum form the sheet over it. The print files still hold the printed top shell.
 
 ## Print files
 
