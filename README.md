@@ -26,12 +26,16 @@ The robot on screen is an original stylized model drawn by the app itself from s
 | **ACCENT COLORS** | Fifteen ready-made color sets for the hubs, clamp rings, top deck, top shell, fuse clip and magnet holders. Pit Crew, Fire Truck, Arctic, Night Ops and more. |
 | **The robot** | Drag to turn, scroll to zoom. Hover to see a part's name, tap to recolor it. 3/4, side, front and top views, slow spin, and TAKE APART to pull the parts apart. |
 | **Part colors** | Each part offers the colors of its material. ADD A COLOR adds your own color with a name. |
-| **TOP COVER** | The printed top shell, or a clear cover in clear, smoke, amber, blue or green tint with the electronics showing through. |
+| **TOP COVER** | PRINTED (the top shell), CLEAR (a clear cover in clear, smoke, amber, blue or green tint with the electronics showing through) or FULL SHELL (a printed shell over the whole top of the body, with its own color). |
 | **Design** | SURPRISE ME for a random pair, SAVE DESIGN and OPEN DESIGN for a small JSON file, SAVE PICTURE for a PNG of the robot, BACK TO PRESETS to drop your own colors. |
 
 ## Clear top cover
 
-The clear cover is a concept: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. It takes the place of the printed top shell. The cover and its mold are modeled as build 2026-12-09.12 (TopCover_ClearPETG_0.75mm_2026-12-09.12 and TopCover_Mold_2026-12-09.12, STL and STEP). They are kept with the project files and are not included here; print the mold and vacuum form the sheet over it. The print files still hold the printed top shell.
+The clear cover is a concept: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. It takes the place of the printed top shell. It sits on the two front standoffs, held by the two existing M2x4 top screws (an M2 washer under each head is advised), and rests on both side panel tops. The cover and its mold are modeled as build 2026-12-10.32 (2026-12-10.32_ClearCover and 2026-12-10.32_CoverMold, STL and STEP). They are kept with the project files and are not included here; print the mold and vacuum form the sheet over it. The print files still hold the printed top shell.
+
+## Full shell
+
+FULL SHELL is build 2026-12-10.1: one PETG-CF piece that covers the top, both ends and the upper sides of the body, and takes the place of the printed top shell (TopShellRaised). It mounts only on parts that are already there: the two M2x4 top screws on the existing standoffs, in counterbores, and two straps that rest on the side panel tops. The power switch stays on top and the cable and USB end stays open. It is its own part with its own color; by default it takes the side panel color, and a body style card resets it to that color. Its color is kept with the cover choice in the browser, not in design files. When it is chosen, the print files hold `2026-12-10.1_FullShell.stl` in place of TopShellRaised. The source, STL, STEP and clearance report are in `Hardware/MyElectronics/3D_print_changes/fullshell_source/`.
 
 ## Print files
 
@@ -76,3 +80,7 @@ The structural parts are PETG-CF in black and gray; the accent parts are ABS in 
 The robot is Micro-Wheeled_leg-Robot by Mu Shibo with Li Yufeng, via NavBot-EN01.
 
 Weights are 100 % infill estimates for comparing designs, not a substitute for slicing. Set slicer settings per plate from `PRINT_SETTINGS.md`; a 3MF cannot carry them in a way every slicer reads.
+
+## Parts that are not printed
+
+The motors, the hip servos, the circuit boards, the battery and the metal parts are drawn as placeholders at the sizes in the project CAD, in fixed colors, and are never part of a theme or the print files. The circuit boards are drawn as green PCBs. TAKE APART shows them all, including the boards under a printed shell and the two hip servos, which come out below the body.

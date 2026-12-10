@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2g8rT2o6pXGsZPI2Q9dEeX1hM+eaaDHBFxIUYI9r1Rw='; style-src 'sha256-NvEkjIeYHiTuxtd8pUnyDemsWN5wVRaSH6WU2j6qFGY='; font-src 'none'; img-src 'none'; connect-src 'none'; worker-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jUWCJmacPBCRPEuFloZgJWoogazF+RXCG1WEigomhGw='; style-src 'sha256-oSrJRF00BSMAeYiha0IruT2amBgq6on2I/Vh03hTFJA='; font-src 'none'; img-src 'none'; connect-src 'none'; worker-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GANTREL</title>
@@ -63,8 +63,8 @@ header .build{color:var(--mute);font-size:9px;letter-spacing:.14em}
 .card.on .ci{background:linear-gradient(160deg,#4a4a35,#2a2b1f 70%)}
 .card .cn{font:600 12.5px/1.15 var(--disp);letter-spacing:.06em;text-transform:uppercase;overflow:hidden;min-height:2.3em;display:flex;align-items:center}
 .card.on .cn{color:var(--volt)}
-.gly{display:block;width:100%;height:auto}
-.gly .f{stroke:rgba(255,255,255,.3);stroke-width:.5}
+.gly{display:block;width:100%;height:auto;will-change:transform}
+.gly .o{fill:#121214;stroke:rgba(255,255,255,.3);stroke-width:.7px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 
 .stage{position:relative;min-width:0;min-height:0;overflow:hidden;
  background:repeating-linear-gradient(0deg,rgba(201,164,92,.045) 0 1px,transparent 1px 46px),
@@ -290,7 +290,7 @@ table.lst .row{margin-bottom:0;align-items:center}
     <div class="ov bot d-only">
       <div class="tray hide" id="tray"></div>
       <div class="hintline"><span class="num">3</span><span>TAP ANY PART OF THE ROBOT TO GIVE IT ITS OWN COLOR</span>
-        <span class="cover">TOP COVER <span class="seg" id="coverSeg"><button data-c="shell">PRINTED</button><button data-c="clear">CLEAR</button></span></span></div>
+        <span class="cover">TOP COVER <span class="seg" id="coverSeg"><button data-c="shell">PRINTED</button><button data-c="clear">CLEAR</button><button data-c="full">FULL SHELL</button></span></span></div>
       <div class="pchips" id="pchips"></div>
     </div>
     <div class="stagefoot s-only" id="foot"></div>
@@ -888,8 +888,8 @@ const ROBOT = (() => {
      themes.json part group and k the index of its file in that group (L = 0, R = 1, or copy 1 / 2). */
   const H = [-1.9, 63.41], K = [46.73, 44.77], A = [0, 27];   // hip, knee, wheel axle as [x, z]
   const T = [15.8, 79.63], Q = [57.94, 49.03];                // rod pivots: top at the column cover, bottom at the calf tip
-  const METAL = [0.62, 0.64, 0.67], STEEL = [0.42, 0.43, 0.46], RUBBER = [0.07, 0.07, 0.08], DARK = [0.045, 0.05, 0.06], PCB = [0.05, 0.27, 0.17],
-    GOLD = [0.78, 0.62, 0.24], COPPER = [0.72, 0.42, 0.2], BLUEPCB = [0.08, 0.2, 0.45], CELL = [0.2, 0.24, 0.3];
+  const METAL = [0.62, 0.64, 0.67], STEEL = [0.42, 0.43, 0.46], RUBBER = [0.07, 0.07, 0.08], DARK = [0.045, 0.05, 0.06],
+    GOLD = [0.78, 0.62, 0.24], COPPER = [0.72, 0.42, 0.2], CELL = [0.2, 0.24, 0.3];
   const parts = [];
   const add = (g, name, ex, o) => { const p = Object.assign({g, name, ex, k: -1, fix: null, spec: 1, when: '', glass: false, t: []}, o || {}); parts.push(p); return p.t; };
   const tri = (t, a, b, c) => { t.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); };
@@ -987,20 +987,273 @@ const ROBOT = (() => {
     for (const [cx, cy, q] of cs) for (let i = 0; i <= n; i++){ const a = (q + i / n) * Math.PI / 2; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
     return o;
   }
-  function canopy(t){                    // clear cover, build 2026-12-09.12: mold x -28.11..34.89, y -29..29 (robot frame), base z 85.51, top 103.91,
-    const z0 = 85.51, d = 0.75, top = 103.91 + d, R = 6 + d, tn = Math.tan(3 * Math.PI / 180);   // 3 degree draft, vertical corners R6, top edge R6, 0.75 sheet
-    const zs = top - R, layers = [[0, z0], [(zs - z0) * tn, zs]];
-    for (let i = 1; i <= 7; i++){ const a = i / 7 * Math.PI / 2; layers.push([layers[1][0] + R * (1 - Math.cos(a)), zs + R * Math.sin(a)]); }
-    const ring = (q, z) => rrect(-28.11 - d + q, 34.89 + d - q, -29 - d + q, 29 + d - q, Math.max(R - q, 0.6), 7).map(p => [p[0], p[1], z]);
-    let prev = ring(layers[0][0], layers[0][1]);
+  function canopy(t){   // clear cover v2, build 2026-12-10.32 (3D_print_changes/cover_v2_source/make_cover_v2.py): the 2026-12-09.12 sheet, 0.75 mm,
+    // mold x -28.11..34.89, y -29..29 (robot frame), base z 85.51, top 103.91, 3 degree draft, vertical corners R6, top edge R6, plus its seat:
+    // two front corner ledges (mold cut at x >= 21.89, |y| >= 20.5 above z 94.01) whose floors sit on the 18 mm standoffs under the M2x4 top screws,
+    // and two flat side tabs (x -1.11..2.89, z 84.41..85.16) resting on the side panel tops. Drawn as the outer skin.
+    const z0 = 85.51, d = 0.75, top = 103.91 + d, R = 6 + d, tn = Math.tan(3 * Math.PI / 180), xa = 21.89 + d, ya = 20.5 + d, zf = 94.01 + d, eps = 0.01;
+    const zs = top - R, layers = [[0, z0], [(zf - z0) * tn, zf, 0], [(zf - z0) * tn, zf, 1], [(zs - z0) * tn, zs, 1]];
+    for (let i = 1; i <= 5; i++){ const a = i / 5 * Math.PI / 2; layers.push([layers[3][0] + R * (1 - Math.cos(a)), zs + R * Math.sin(a), 1]); }
+    const cuts = (p, q) => {   // parameters where segment p-q crosses x = xa or |y| = ya, each split into a point just before and just after
+      const out = [];
+      for (const [k, v] of [[0, xa], [1, ya], [1, -ya]]){ const dd = q[k] - p[k]; if (dd === 0) continue; const u = (v - p[k]) / dd; if (u > 0 && u < 1) out.push(u); }
+      return out.sort((m, n) => m - n);
+    };
+    const ring = (q, z, notch) => {
+      const r = rrect(-28.11 - d + q, 34.89 + d - q, -29 - d + q, 29 + d - q, Math.max(R - q, 0.6), 5), out = [];
+      for (let i = 0; i < r.length; i++){
+        const p = r[i], n = r[(i + 1) % r.length]; out.push(p);
+        for (const u of cuts(p, n)) for (const w of [u - eps, u + eps]) out.push([p[0] + (n[0] - p[0]) * w, p[1] + (n[1] - p[1]) * w]);
+      }
+      return out.map(([x, y]) => notch && x > xa && Math.abs(y) > ya ? [xa, Math.sign(y) * ya, z] : [x, y, z]);
+    };
+    let prev = ring(layers[0][0], layers[0][1], 0);
     for (let k = 1; k < layers.length; k++){
-      const cur = ring(layers[k][0], layers[k][1]), n = cur.length;
+      const cur = ring(layers[k][0], layers[k][1], layers[k][2]), n = cur.length;
       for (let i = 0; i < n; i++){ const j = (i + 1) % n; tri(t, prev[i], prev[j], cur[j]); tri(t, prev[i], cur[j], cur[i]); }
       prev = cur;
     }
-    for (let i = 1; i < prev.length - 1; i++) tri(t, prev[0], prev[i], prev[i + 1]);
+    const c = [3.39, 0, top]; for (let i = 0; i < prev.length; i++) tri(t, c, prev[i], prev[(i + 1) % prev.length]);   // top face, fanned from its center
+    for (const s of [1, -1]){ box(t, -1.11, 2.89, ...(s > 0 ? [29, 32] : [-32, -29]), 84.41, 85.16); box(t, -1.11, 2.89, ...(s > 0 ? [29, 29.75] : [-29.75, -29]), 84.41, 86.01); }
   }
 
+  /* full printed shell, build 2026-12-10.1 (PETG-CF, files 2026-12-10.1_FullShell.stl/.stp): drawn from the dimensions of its CAD source
+     (3D_print_changes/fullshell_source/make_fullshell.py), robot frame x -32.3..29.65, z 0..64, top y 48.5 -> X -29.41..32.54, Y -32..32, Z 96.41.
+     Plan corners R4 (rear, -X) and R8 (nose, +X); walls 1.6, vertical to Z 88.11, 3 degree draft to Z 92.58, R4 shoulder to 45 degrees, 1.0 chamfer,
+     flat top 2.0. Character line: 45 degree V groove 0.6 deep, Z 91.06..92.26, ending at the nose-corner tangents (X 24.54). Rear top: 3.5 x 45 degree
+     chamfer. Bottom edge: one designed line-arc-line curve (control polygon EP with tangent radii ER, the same numbers as the CAD), front opening
+     Y -22.5..22.5 up to Z 90.71 with R5.5 corners. Top: riser slot, two vent grilles, two screw counterbores D4.4 x 1.4. Saddle straps X -11.61..-1.61.
+     Hidden under the top or the switch board and not drawn: the lugs, the switch pilots and pin pockets, the 0.3 / 0.5 / 0.6 edge chamfers. */
+  function fullShell(t){
+    const X0 = -29.41, X1 = 32.54, W = 32, RF = 4, RR = 8, ZT = 96.41, ZV = 88.11, ZS = 92.582, RS = 4, ZI = 94.41, DR = Math.tan(3 * Math.PI / 180), S45 = Math.SQRT1_2;
+    const GA = 91.06, GM = 91.66, GB = 92.26, GD = 0.6, GX = 24.54, RC = 3.5, RCI = RC + 1.6 * Math.SQRT2;
+    const oIn0 = z => z <= ZV ? 0 : z <= ZS ? (z - ZV) * DR : z <= ZS + RS * S45 ? (ZS - ZV) * DR + RS * (1 - Math.cos(Math.asin(Math.min(1, (z - ZS) / RS))))
+      : (ZS - ZV) * DR + RS * (1 - S45) + (z - ZS - RS * S45);
+    const IN = [[1.6, 88.11], [1.716, 90.31], [1.793, 91.91], [1.813, 92.267], [1.835, 92.624], [1.868, 92.981], [1.957, 93.339], [2.109, 93.696], [2.338, 94.053], [2.669, 94.41]];
+    const iIn = z => { if (z <= IN[0][1]) return IN[0][0]; for (let i = 1; i < IN.length; i++) if (z <= IN[i][1]) return IN[i - 1][0] + (IN[i][0] - IN[i - 1][0]) * (z - IN[i - 1][1]) / (IN[i][1] - IN[i - 1][1]); return IN[IN.length - 1][0]; };
+    // bottom-edge curve: control polygon (CAD x, y) with a tangent arc of radius ER at each inner corner, sampled to a polyline
+    const EP = [[-40, 26.8], [-30.3, 26.8], [-20.3, 36.8], [0, 36.8], [9.6, 41.6], [17.6, 41.6], [29.2, 30], [40, 30]], ER = [2, 6, 6, 8, 4, 3], EC = [];
+    { let st = EP[0];
+      for (let i = 1; i < EP.length - 1; i++){
+        const [a, c, b] = [EP[i - 1], EP[i], EP[i + 1]], r = ER[i - 1], la = Math.hypot(a[0] - c[0], a[1] - c[1]), lb = Math.hypot(b[0] - c[0], b[1] - c[1]);
+        const u = [(a[0] - c[0]) / la, (a[1] - c[1]) / la], v = [(b[0] - c[0]) / lb, (b[1] - c[1]) / lb], th = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1])));
+        const tl = r / Math.tan(th / 2), t1 = [c[0] + u[0] * tl, c[1] + u[1] * tl], t2 = [c[0] + v[0] * tl, c[1] + v[1] * tl];
+        const bl = Math.hypot(u[0] + v[0], u[1] + v[1]), k = r / Math.sin(th / 2), ctr = [c[0] + (u[0] + v[0]) / bl * k, c[1] + (u[1] + v[1]) / bl * k];
+        EC.push(st, t1);
+        const a0 = Math.atan2(t1[1] - ctr[1], t1[0] - ctr[0]); let a1 = Math.atan2(t2[1] - ctr[1], t2[0] - ctr[0]);
+        if (a1 - a0 > Math.PI) a1 -= 2 * Math.PI; if (a0 - a1 > Math.PI) a1 += 2 * Math.PI;
+        for (let j = 1; j < 8; j++){ const q = a0 + (a1 - a0) * j / 8; EC.push([ctr[0] + r * Math.cos(q), ctr[1] + r * Math.sin(q)]); }
+        st = t2;
+      }
+      EC.push(st, EP[EP.length - 1]); }
+    const edgeZ = X => { const x = X - 2.89; for (let i = 1; i < EC.length; i++) if (x <= EC[i][0]){ const a = EC[i - 1], b = EC[i]; return 47.91 + (b[0] - a[0] < 1e-9 ? b[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); } return 77.91; };
+    const winTop = ay => ay <= 17 ? 90.71 : 85.21 + Math.sqrt(Math.max(0, 30.25 - (ay - 17) ** 2));
+    // perimeter, counter-clockwise from the front left corner. Straight-edge samples sit at fixed X or Y and arc samples at fixed angles, so every
+    // inset ring has the same points. Y +-22.5 on the nose face is listed twice (flag 1, then 2): a vertical step at the sides of the front opening.
+    const sideX = []; for (let x = X1 - RR - 0.01; x > X0 + RF + 0.4; x -= 1) sideX.push(x);
+    const frontY = [-22.5, -22.5, -22, -21.5, -21, -20, -19, -18, -17, -10, 0, 10, 17, 18, 19, 20, 21, 21.5, 22, 22.5, 22.5];
+    const ring = d => {
+      const o = [], rr = Math.max(RR - d, 0.3), rf = Math.max(RF - d, 0.3);
+      const arcP = (cx, cy, r, a0) => { for (let i = 0; i <= 6; i++){ const a = (a0 + 15 * i) * Math.PI / 180; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a), 0]); } };
+      arcP(X1 - RR, W - RR, rr, 0);
+      for (const x of sideX) o.push([x, W - d, 0]);
+      arcP(X0 + RF, W - RF, rf, 90);
+      for (let y = W - RF - 4; y > -(W - RF) + 1; y -= 8) o.push([X0 + d, y, 0]);
+      arcP(X0 + RF, -(W - RF), rf, 180);
+      for (const x of sideX.slice().reverse()) o.push([x, -(W - d), 0]);
+      arcP(X1 - RR, -(W - RR), rr, 270);
+      frontY.forEach((y, i) => o.push([X1 - d, y, Math.abs(y) === 22.5 ? (i < 2 || frontY[i - 1] === y ? 2 : 1) : 0]));
+      return o.filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > 1e-6 || p[2]);
+    };
+    const base = ring(0), N = base.length;
+    // bottom-edge Z per column: the opening on the nose face (the step samples take the value of their side), else the curve
+    const zb = base.map(([x, y, n], i) => {
+      if (x > X1 - 0.01 && Math.abs(y) <= 22.5){
+        if (!n) return winTop(Math.abs(y));
+        const q = base[(i + (n === 1 ? N - 1 : 1)) % N]; return Math.abs(q[1]) < 22.5 && Math.abs(q[0] - x) < 1e-6 ? winTop(22.5) : edgeZ(x);
+      }
+      return edgeZ(x);
+    });
+    const inner0 = ring(1.6), zbI = zb.map((z, i) => base[i][0] > X1 - 0.01 && Math.abs(base[i][1]) <= 22.5 ? z : edgeZ(inner0[i][0]));   // the cut is vertical: the inner face takes the curve at its own X
+    const grooved = i => base[i][0] <= GX;
+    const oIn = (z, i) => oIn0(z) + (grooved(i) && z > GA && z < GB ? GD * (1 - Math.abs(z - GM) / (GB - GM)) : 0);
+    const rearClamp = (p, z, k) => [Math.max(p[0], X0 + k - (ZT - z)), p[1]];   // the rear top chamfer plane (outer k = RC, inner k = RCI)
+    const outerLv = [ZV, GA, GM, GB, ZS].concat([5, 10, 15, 20, 25, 30, 35, 40, 45].map(a => ZS + RS * Math.sin(a * Math.PI / 180)), [ZT]);
+    const innerLv = IN.map(p => p[1]);
+    const cache = new Map(), ringAt = d => { const k = d.toFixed(4); if (!cache.has(k)) cache.set(k, ring(d)); return cache.get(k); };
+    const ptO = (i, z) => { const zz = Math.max(z, zb[i]), r = rearClamp(ringAt(oIn(zz, i))[i], zz, RC); return [r[0], r[1], zz]; };
+    const ptI = (i, z) => { const zz = Math.max(z, zbI[i]), r = rearClamp(ringAt(iIn(zz))[i], zz, RCI); return [r[0], r[1], zz]; };
+    for (const [lv, pt, flip] of [[outerLv, ptO, false], [innerLv, ptI, true]]){   // wall strips between neighboring columns
+      const L = [-1].concat(lv);
+      for (let i = 0; i < N; i++){
+        const j = (i + 1) % N, a = L.map(z => pt(i, z < 0 ? -Infinity : z)), b = L.map(z => pt(j, z < 0 ? -Infinity : z));
+        for (let k = 0; k < L.length - 1; k++){ if (flip){ tri(t, a[k], b[k + 1], b[k]); tri(t, a[k], a[k + 1], b[k + 1]); } else { tri(t, a[k], b[k], b[k + 1]); tri(t, a[k], b[k + 1], a[k + 1]); } }
+      }
+    }
+    for (let i = 0; i < N; i++){ const j = (i + 1) % N, oa = ptO(i, zb[i]), ob = ptO(j, zb[j]), ia = ptI(i, zbI[i]), ib = ptI(j, zbI[j]); tri(t, oa, ib, ob); tri(t, oa, ia, ib); }
+    // top (with the rear chamfer edge), inner ceiling, and the openings through them: riser slot, vents, screw counterbores
+    const slotP = rrect(20.39, 27.89, -11, 5, 2.5, 5), vents = [];
+    for (const [ya, yb] of [[15, 26], [-26, -15]]) for (let k = 0; k < 5; k++){ const x = -22.11 + 2.6 * k; vents.push(rrect(x - 0.6, x + 0.6, ya, yb, 0.599, 5)); }
+    const cbs = [1, -1].map(s => rrect(26.804 - 2.2, 27.305 + 2.2, s * 25 - 2.2, s * 25 + 2.2, 2.199, 6));
+    const cap = (z, d, k, holes) => {
+      const outl = ring(d).map(p => rearClamp(p, z, k)).filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > 1e-6);
+      for (const [a, b, c] of tess(outl, holes)) tri(t, [a[0], a[1], z], [b[0], b[1], z], [c[0], c[1], z]);
+    };
+    cap(ZT, oIn0(ZT), RC, [slotP].concat(vents, cbs)); cap(ZI, iIn(ZI), RCI, [slotP].concat(vents));
+    const tube = (p, za, zb2) => { for (let i = 0; i < p.length; i++){ const a = p[i], b = p[(i + 1) % p.length]; tri(t, [a[0], a[1], za], [b[0], b[1], za], [b[0], b[1], zb2]); tri(t, [a[0], a[1], za], [b[0], b[1], zb2], [a[0], a[1], zb2]); } };
+    for (const p of [slotP].concat(vents)) tube(p, ZI, ZT);
+    for (const p of cbs){ tube(p, 95.01, ZT); for (const [a, b, c] of tess(p, [])) tri(t, [a[0], a[1], 95.01], [b[0], b[1], 95.01], [c[0], c[1], 95.01]); }
+    // saddle straps (CAD x -14.5..-4.5): rest pad on the panel top, leg 0.3 outside the panel with a 0.8 chamfer, 45 degree gusset carrying the
+    // character line; the leg's outer 1.5 mm is drawn as plan slabs so its outer end corners get their R1.5
+    for (const s of [1, -1]){
+      const M = ([z, y]) => [s * (z - 32), y + 47.91];   // CAD (z, y) of the left strap -> (Y, Z); s = -1 is the right side
+      ext(t, 'x', [[62.4, 36.5], [70.3, 36.5], [70.3, 33.5], [70.4, 33.5], [70.4, 38.5], [65.75, 43.15], [64.726, 43.326], [64.55, 44.35], [63.6, 45.3], [62.4, 45.3]].map(M), [], -11.61, -1.61);
+      ext(t, 'x', [[70.4, 37], [71.9, 37], [70.4, 38.5]].map(M), [], -10.11, -3.11);   // inside the R1.5 end rounds
+      const plan = zo => {   // CAD (x, z) outline of the leg's outer 1.5 mm, outer corners R1.5 (centers at z 70.4), cut flat at zo -> (X, Y)
+        const o = [[-14.5, 70.4], [-4.5, 70.4]];
+        for (let i = 0; i <= 6; i++){ const a = i / 6 * Math.PI / 2; o.push([-6 + 1.5 * Math.cos(a), 70.4 + 1.5 * Math.sin(a)]); }
+        for (let i = 0; i <= 6; i++){ const a = Math.PI / 2 + i / 6 * Math.PI / 2; o.push([-13 + 1.5 * Math.cos(a), 70.4 + 1.5 * Math.sin(a)]); }
+        return o.map(([x, z]) => [x + 2.89, s * (Math.min(z, zo) - 32)]).filter((p, i, q) => i === 0 || Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) > 1e-6);
+      };
+      ext(t, 'z', plan(71.9), [], 34.3 + 47.91, 37 + 47.91);
+      ext(t, 'z', plan(71.1), [], 33.5 + 47.91, 34.3 + 47.91);
+    }
+  }
+
+  /* PCB-BEGIN  circuit boards drawn as real boards: a 1.6 mm FR4 core with a light edge, green solder mask on both faces, a silkscreen
+     outline, black chips, gold pads and pins, connectors. Board outlines and places are the CAD module boxes (assembly_mesh.npy:
+     MOD ..., AS5600 board L/R, MOD #2812), frame X = x + 2.89, Y = 32 - z, Z = y + 47.91. The CAD boxes are envelopes, so the parts on
+     each board are typical for that module (sizes from the module notes in DEVBOARD_BUILD.md), not measured. Each module is a few
+     unthemed parts that share its name; none is printed and none takes a theme color. */
+  const PCBM = {fr4: [[0.07, 0.37, 0.15], 1.1], edge: [[0.64, 0.68, 0.48], 0.5], silk: [[0.9, 0.92, 0.86], 0.3], chip: [[0.055, 0.055, 0.065], 1.3],
+    gold: [GOLD, 2.0], hole: [[0.02, 0.02, 0.02], 0.2], tin: [[0.84, 0.68, 0.44], 1.8], black: [[0.04, 0.04, 0.045], 1.0], metal: [[0.76, 0.77, 0.8], 2.0],
+    cap: [[0.7, 0.57, 0.38], 0.8], coil: [[0.16, 0.16, 0.17], 0.9], res: [[0.83, 0.73, 0.53], 0.7], band: [[0.78, 0.79, 0.8], 1.2], wire: [DARK, 0.8]};
+  function pcbModule(name, ex, when){   // m(kind) -> the triangle list of one material of this module, made on first use
+    const by = Object.create(null);
+    return k => by[k] || (by[k] = add(null, name, ex, {fix: PCBM[k][0], spec: PCBM[k][1], when}));
+  }
+  const cube = (t, x0, x1, y0, y1, z0, z1) => prism(t, 'z', rect(x0, x1, y0, y1), z0, z1);   // a box that is not drawn on the cards
+  const quadZ = (t, x0, x1, y0, y1, z) => { tri(t, [x0, y0, z], [x1, y0, z], [x1, y1, z]); tri(t, [x0, y0, z], [x1, y1, z], [x0, y1, z]); };
+  const fan = (t, ax, poly, w) => { for (let i = 1; i < poly.length - 1; i++) tri(t, P3(ax, poly[0][0], poly[0][1], w), P3(ax, poly[i][0], poly[i][1], w), P3(ax, poly[i + 1][0], poly[i + 1][1], w)); };
+  const band = (t, ax, a, b, w) => { for (let i = 0; i < a.length; i++){ const j = (i + 1) % a.length;   // flat strip between two outlines with the same point count
+    tri(t, P3(ax, a[i][0], a[i][1], w), P3(ax, a[j][0], a[j][1], w), P3(ax, b[j][0], b[j][1], w)); tri(t, P3(ax, a[i][0], a[i][1], w), P3(ax, b[j][0], b[j][1], w), P3(ax, b[i][0], b[i][1], w)); } };
+  function boardZ(m, x0, x1, y0, y1, z0, th){   // flat board, top up; returns the top face height
+    const z1 = z0 + (th || 1.6), s = m('silk'), i = 0.45, w = 0.28, z = z1 + 0.04;
+    cube(m('edge'), x0, x1, y0, y1, z0, z1);
+    quadZ(m('fr4'), x0, x1, y0, y1, z1 + 0.02); quadZ(m('fr4'), x0, x1, y0, y1, z0 - 0.02);
+    quadZ(s, x0 + i, x1 - i, y0 + i, y0 + i + w, z); quadZ(s, x0 + i, x1 - i, y1 - i - w, y1 - i, z);
+    quadZ(s, x0 + i, x0 + i + w, y0 + i + w, y1 - i - w, z); quadZ(s, x1 - i - w, x1 - i, y0 + i + w, y1 - i - w, z);
+    return z1;
+  }
+  const pad = (m, x, y, z, a, k) => { quadZ(m(k || 'gold'), x - a / 2, x + a / 2, y - a / 2, y + a / 2, z + 0.03); quadZ(m('hole'), x - a / 5, x + a / 5, y - a / 5, y + a / 5, z + 0.05); };
+  const pads = (m, x, y, n, dx, dy, z, a, k) => { for (let i = 0; i < n; i++) pad(m, x + i * dx, y + i * dy, z, a, k); };
+  const ring = (m, x, y, z, r) => { fan(m('gold'), 'z', circ(x, y, r, 8, Math.PI / 8), z + 0.03); fan(m('hole'), 'z', circ(x, y, r * 0.55, 8, Math.PI / 8), z + 0.05); };   // plated mounting hole
+  const pin = (t, x, y, z0, z1, w) => { const h = w / 2;   // a header pin as two crossed strips (4 triangles)
+    for (const [ax, ay] of [[h, 0], [0, h]]){ tri(t, [x - ax, y - ay, z0], [x + ax, y + ay, z0], [x + ax, y + ay, z1]); tri(t, [x - ax, y - ay, z0], [x + ax, y + ay, z1], [x - ax, y - ay, z1]); } };
+  function header(m, x, y, n, dx, dy, z, hb, z1){   // straight header: black plastic strip, gold pins up to z1
+    const L = (n - 1) * Math.hypot(dx, dy) / 2 + 1.27, ux = dx ? L : 1.27, uy = dy ? L : 1.27, cx = x + (n - 1) * dx / 2, cy = y + (n - 1) * dy / 2;
+    cube(m('black'), cx - ux, cx + ux, cy - uy, cy + uy, z, z + hb);
+    for (let i = 0; i < n; i++) pin(m('gold'), x + i * dx, y + i * dy, z, z1, 0.64);
+  }
+  function axial(m, kind, ax, p0, p1, r, z){   // through-hole resistor or diode lying on the board from p0 to p1 ([x, y]), leads down to the pads
+    const c = ax === 'x' ? circ(p0[1], z + r, r, 8) : circ(p0[0], z + r, r, 8), a = ax === 'x' ? p0[0] : p0[1], b = ax === 'x' ? p1[0] : p1[1], q = (b - a) * 0.2;
+    prism(m(kind), ax, c, a + q, b - q);
+    if (kind !== 'res') prism(m('band'), ax, ax === 'x' ? circ(p0[1], z + r, r * 1.04, 8) : circ(p0[0], z + r, r * 1.04, 8), b - q - (b - a) * 0.1, b - q);   // cathode band
+    for (const [u, w] of [[a, a + q], [b - q, b]]){
+      if (ax === 'x'){ cube(m('tin'), u, w, p0[1] - 0.2, p0[1] + 0.2, z + r - 0.2, z + r + 0.2); cube(m('tin'), (u === a ? u : w) - 0.2, (u === a ? u : w) + 0.2, p0[1] - 0.2, p0[1] + 0.2, z, z + r); }
+      else { cube(m('tin'), p0[0] - 0.2, p0[0] + 0.2, u, w, z + r - 0.2, z + r + 0.2); cube(m('tin'), p0[0] - 0.2, p0[0] + 0.2, (u === a ? u : w) - 0.2, (u === a ? u : w) + 0.2, z, z + r); }
+    }
+  }
+  function perfboard(name, x0, x1, y0, y1, ex){   // perfboard piece: copper pads on a 2.54 grid, returns {m, z}
+    const m = pcbModule(name, ex, ''), z = boardZ(m, x0, x1, y0, y1, 76.01);
+    for (let x = x0 + 1.27; x < x1 - 0.5; x += 2.54) for (let y = y0 + 1.27; y < y1 - 0.5; y += 2.54) pad(m, x, y, z, 1.5, 'tin');
+    return {m, z};
+  }
+  function deckBoards(ex){   // everything on the deck tray and on the D1 riser: drawn with every cover, seen through the clear cover or when taken apart
+    for (const s of [-1, 1]){   // SimpleFOC Mini v2.3 (DRV8316) driver boards MINI0 (left) and MINI1 (right), on 2 mm bosses, headers and terminal not fitted
+      const m = pcbModule('Motor driver board SimpleFOC Mini ' + (s < 0 ? 'MINI0' : 'MINI1') + ' (not printed)', ex, '');
+      const Y = v => s * v, z = boardZ(m, -0.7, 24.3, Math.min(Y(5.35), Y(29.35)), Math.max(Y(5.35), Y(29.35)), 78.01);
+      cube(m('chip'), 8.3, 15.3, Math.min(Y(14.5), Y(19.5)), Math.max(Y(14.5), Y(19.5)), z, z + 0.9);   // DRV8316, 7 x 5 QFN
+      cube(m('chip'), 3, 5.9, Math.min(Y(20.4), Y(22)), Math.max(Y(20.4), Y(22)), z, z + 1.1);         // regulator
+      for (const [x, v] of [[6.2, 15], [6.2, 17.6], [16.6, 15.2], [16.6, 18.4], [11.8, 21.4], [4, 18]]) cube(m('cap'), x - 0.8, x + 0.8, Y(v) - 0.4, Y(v) + 0.4, z, z + 0.8);
+      vcyl(m('metal'), 19.4, Y(24.2), 2.5, z, 83.01, 12); vcyl(m('black'), 19.4, Y(24.2), 2.55, z, z + 0.6, 12);   // bulk capacitor, 3.4 mm, the tallest part
+      pads(m, 6.62, Y(6.6), 5, 2.54, 0, z, 1.5); pads(m, 6.62, Y(9.14), 5, 2.54, 0, z, 1.5);          // H1, 2 x 5 (header not fitted)
+      pads(m, 1.6, Y(12.5), 3, 0, s * 2.54, z, 1.4);                                                   // P2, 1 x 3
+      pads(m, 22.4, Y(12.4), 3, 0, s * 5, z, 2.2);                                                     // motor terminal TB002-500 (not fitted)
+      for (const [x, v] of [[1.3, 7.35], [22.3, 7.35], [1.3, 27.35], [22.3, 27.35]]) ring(m, x, Y(v), z, 1.25);   // M2 holes, 21 x 20
+      quadZ(m('silk'), 8.3, 15.3, Math.min(Y(21.2), Y(22)), Math.max(Y(21.2), Y(22)), z + 0.04);
+    }
+    { // motor 1 cable run over MINI1 (CAD box MOT1_RUN): three wires
+      const t = add(null, 'Motor 1 cable run (not printed)', ex, {fix: DARK, spec: 0.8});
+      for (const y of [17.1, 19.1, 21.1]) prism(t, 'x', circ(y, 84.61, 0.9, 6), -0.7, 24.8);
+    }
+    { // Pololu D24V5F5, 5 V logic regulator
+      const m = pcbModule('Regulator board 5 V Pololu D24V5F5 (not printed)', ex, ''), z = boardZ(m, -0.6, 12.4, -5, 5, 76.01);
+      cube(m('coil'), 3.6, 8.4, -2.4, 2.4, z, z + 2.2); cube(m('chip'), 9.1, 11.3, -1.5, 1.5, z, z + 0.9);
+      for (const [x, y] of [[9.6, 3.2], [9.6, -3.2], [2, 3.6], [2, -3.6]]) cube(m('cap'), x - 0.8, x + 0.8, y - 0.4, y + 0.4, z, z + 0.8);
+      pads(m, 0.67, -3.81, 4, 0, 2.54, z, 1.4);
+    }
+    { // Pololu D24V22F6, 6 V servo regulator, 1 x 5 header up
+      const m = pcbModule('Regulator board 6 V Pololu D24V22F6 (not printed)', ex, ''), z = boardZ(m, -19, -1.2, 11.55, 29.35, 76.01);
+      cube(m('coil'), -14, -6.5, 16.7, 24.2, z, z + 4); cube(m('chip'), -5.4, -2.6, 14.6, 17.6, z, z + 0.9);
+      for (const [x, y] of [[-4, 21], [-4, 24], [-4, 26.6], [-10.2, 26.8]]) cube(m('cap'), x - 0.8, x + 0.8, y - 0.4, y + 0.4, z, z + 0.8);
+      header(m, -17.73, 20.45 - 2 * 2.54, 5, 0, 2.54, z, 2.5, 85.01);
+      quadZ(m('silk'), -13.5, -7, 13, 13.6, z + 0.04);
+    }
+    { // GY-521 (MPU-6050) IMU, header left off
+      const m = pcbModule('IMU board GY-521 MPU-6050 (not printed)', ex, ''), z = boardZ(m, -17.2, -1.2, -29.55, -8.55, 76.01);
+      cube(m('chip'), -11, -7, -21, -17, z, z + 0.9); cube(m('chip'), -5.2, -3.6, -13.2, -11, z, z + 1.1);
+      for (const [x, y] of [[-12.4, -15], [-5.6, -15.6], [-5.6, -22.4], [-12.4, -23.6], [-9, -13]]) cube(m('cap'), x - 0.8, x + 0.8, y - 0.4, y + 0.4, z, z + 0.8);
+      pads(m, -2.47, -19.05 - 3.5 * 2.54, 8, 0, 2.54, z, 1.5);
+      ring(m, -14.6, -27.1, z, 1.5); ring(m, -14.6, -11, z, 1.5);
+      quadZ(m('silk'), -11.5, -6.5, -16.4, -16.1, z + 0.04);
+    }
+    { // perfboard pieces with the through-hole passives
+      const a = perfboard('Perfboard PB_PWR, power-off parts (not printed)', 12.64, 22.8, -3.85, 3.77, ex);
+      axial(a.m, 'res', 'x', [13.91, -1.31], [21.53, -1.31], 0.9, a.z); axial(a.m, 'cap', 'x', [16.45, 1.23], [18.99, 1.23], 0.9, a.z);
+      const b = perfboard('Perfboard PB_SIG, servo signal parts (not printed)', -26.56, -16.4, -8.25, 9.53, ex);
+      axial(b.m, 'chip', 'y', [-25.29, -6.98], [-25.29, 3.18], 1.2, b.z); axial(b.m, 'res', 'y', [-20.21, -6.98], [-20.21, 0.64], 0.9, b.z);
+      header(b.m, -22.75, 3.18, 3, 2.54, 0, b.z, 2.5, 82.01);
+      const c = perfboard('Perfboard PB_I2C, bus pull-ups (not printed)', -25.22, -17.6, -29.35, -19.19, ex);
+      axial(c.m, 'res', 'y', [-23.95, -28.08], [-23.95, -20.46], 0.9, c.z); axial(c.m, 'res', 'y', [-18.87, -28.08], [-18.87, -20.46], 0.9, c.z);
+    }
+    { // ESP32 D1 Mini (MH-ET LIVE MiniKit), 39 x 31, on the riser; USB and the serial chip underneath, pin tails below
+      const m = pcbModule('Controller board ESP32 D1 Mini (not printed)', ex, ''), z = boardZ(m, -14.2, 24.8, -15.5, 15.5, 88.01);
+      cube(m('chip'), -13.6, 11.9, -9, 9, z, z + 0.8);                                   // ESP32-WROOM-32 module board
+      cube(m('metal'), -6.6, 11.4, -8.2, 8.2, z + 0.8, 92.71);                           // its metal shield
+      for (let i = 0; i < 4; i++) quadZ(m('gold'), -12.8 + i * 1.4, -12.2 + i * 1.4, i % 2 ? -7.5 : -6, i % 2 ? 6 : 7.5, z + 0.83);   // antenna trace
+      quadZ(m('gold'), -12.8, -7.4, 7.5, 8.1, z + 0.83);
+      for (const y of [-14.26, -11.72, 11.72, 14.26]) for (let i = 0; i < 10; i++){
+        const x = 5.3 + (i - 4.5) * 2.54; pad(m, x, y, z, 1.5); pin(m('gold'), x, y, 87.01, 88.01, 0.64);   // pads on top, pin tails below
+      }
+      for (const y of [-4.5, 4.5]){ cube(m('metal'), 18.6, 22.2, y - 1.6, y + 1.6, z, z + 1.4); vcyl(m('black'), 20.4, y, 0.8, z + 1.4, z + 1.9, 8); }   // EN and BOOT buttons
+      cube(m('chip'), 14, 15.6, 7.6, 8.4, z, z + 0.6);
+      cube(m('metal'), 20.4, 25.4, -3.9, 3.9, 85.41, 88.01);                             // micro USB, under the board, past the edge
+      cube(m('chip'), 14.2, 18.2, -2, 2, 87.11, 88.01); cube(m('chip'), 14, 20.5, 4.6, 8.2, 86.41, 88.01);   // USB serial chip, regulator
+    }
+  }
+  function buttonBoard(ex){   // Pololu Big Pushbutton Power Switch MP #2812 on the top shell, 0.8 x 1.0 in, button size estimated
+    const m = pcbModule('Power button board (Pololu #2812, not printed, estimated size)', ex, ''), z = boardZ(m, -2.61, 17.69, -12.7, 12.7, 96.41, 1.57);
+    const sw = add(null, 'Power button (not printed)', ex, {fix: DARK, spec: 1.6});
+    cube(sw, 2, 13, -5.5, 5.5, z, z + 1.6); vcyl(sw, 7.5, 0, 3, z + 1.6, 101.98, 14);
+    cube(m('chip'), 13.6, 16.8, -2, 2, z, z + 1.1);
+    for (const y of [-11.43, 11.43]) pads(m, -1.34, y, 8, 2.54, 0, z, 1.5);
+    quadZ(m('silk'), 14, 16.4, 3, 3.4, z + 0.04);
+  }
+  function encoderBoard(s, Y){   // Adafruit AS5600 #6357, 25.4 x 17.78, R2.54 corners, turned 11 degrees, chip side on the calf seat, header left off
+    const m = pcbModule('Encoder board AS5600 ' + (s < 0 ? 'L' : 'R') + ' (not printed)', [0, s * 10, -6], '');
+    const R = p => rot(p, A, 11), out = R(rrect(A[0] - 12.7, A[0] + 12.7, A[1] - 8.89, A[1] + 8.89, 2.54, 3)), yi = s * 20.98, w = s * 20.96;
+    ext(m('edge'), 'y', out, [], ...Y(21, 22.6));
+    fan(m('fr4'), 'y', out, yi); fan(m('fr4'), 'y', out, s * 22.62);
+    band(m('silk'), 'y', R(rrect(A[0] - 12.25, A[0] + 12.25, A[1] - 8.44, A[1] + 8.44, 2.09, 3)), R(rrect(A[0] - 11.97, A[0] + 11.97, A[1] - 8.16, A[1] + 8.16, 1.81, 3)), w);
+    for (const [u, v] of [[10.16, 6.35], [-10.16, 6.35], [10.16, -6.35], [-10.16, -6.35]]){
+      fan(m('gold'), 'y', R(circ(A[0] + u, A[1] + v, 1.6, 8)), w); fan(m('hole'), 'y', R(circ(A[0] + u, A[1] + v, 1.25, 8)), s * 20.94);
+    }
+    for (let i = 0; i < 6; i++){ const u = A[0] - 6.35 + i * 2.54, v = A[1] - 6.9;
+      fan(m('gold'), 'y', R(rect(u - 0.75, u + 0.75, v - 0.75, v + 0.75)), w); fan(m('hole'), 'y', R(rect(u - 0.3, u + 0.3, v - 0.3, v + 0.3)), s * 20.94); }
+    prism(m('chip'), 'y', R(rect(A[0] - 2.45, A[0] + 2.45, A[1] - 1.95, A[1] + 1.95)), ...Y(22.62, 23.1));   // AS5600, SOIC-8, under the magnet
+  }
+  /* PCB-END */
   /* ---------------- body (center parts) ---------------- */
   // BodyBase: rear block, outline from the section at the center plane, 60 wide
   ext(add('base', 'BodyBase', [-24, 0, 0], {k: 0}), 'y', [[-29.25, 63.62], [-29.25, 55.21], [-26.42, 52.39], [-23.45, 52.38], [-23.45, 49.41], [-22.13, 49.41], [-22.13, 56.41],
@@ -1072,20 +1325,17 @@ const ROBOT = (() => {
   {
     const t = add(null, 'Columns and standoffs (metal, not printed)', [0, 0, 0], {fix: METAL, spec: 1.8});
     for (const s of [1, -1]){ vcyl(t, 26.8, s * 25, 1.75, 49.41, 74.41, 6); vcyl(t, 27.3, s * 25, 2.0, 76.01, 94.01, 6); }
-    const h = add(null, 'Screw heads (M2, not printed)', [0, 0, 40], {fix: STEEL, spec: 1.8});
+    const h = add(null, 'Screw heads (M2, not printed)', [0, 0, 40], {fix: STEEL, spec: 1.8, when: 'shell'});
     for (const s of [1, -1]) vcyl(h, 27.3, s * 25, 1.9, 96.41, 97.71, 10);
+    const hc = add(null, 'Screw heads (M2, not printed)', [0, 0, 40], {fix: STEEL, spec: 1.8, when: 'clear'});   // on the clear cover's ledges, build 2026-12-10.32
+    for (const s of [1, -1]) vcyl(hc, 27.3, s * 25, 1.9, 94.76, 96.06, 10);
+    const hf = add(null, 'Screw heads (M2, not printed)', [0, 0, 40], {fix: STEEL, spec: 1.8, when: 'full'});   // in the full shell's counterbores
+    for (const s of [1, -1]) vcyl(hf, 27.3, s * 25, 1.9, 95.01, 96.31, 10);
   }
-  box(add(null, 'Power button board (Pololu #2812, not printed, estimated size)', [0, 0, 44], {fix: BLUEPCB, spec: 1.2}), -2.61, 17.69, -12.7, 12.7, 96.41, 97.91);
-  vcyl(add(null, 'Power button (not printed)', [0, 0, 44], {fix: DARK, spec: 1.6}), 7.5, 0, 3, 97.91, 101.98, 14);
-  /* electronics boxes as placed in the assembly (drawn only under the clear cover) */
-  const EL = [0, 0, 22], elx = (fix, name) => add(null, name || 'Electronics', EL, {fix, when: 'clear', spec: 1.5});
-  { const e = elx(PCB); box(e, -0.7, 24.3, -29.35, -5.35, 78.01, 79.6); box(e, -0.7, 24.3, 5.35, 29.35, 78.01, 79.6); box(e, -14.2, 24.8, -15.5, 15.5, 88.01, 89.6); }
-  { const e = elx(DARK); box(e, 4, 14, -26, -9, 79.6, 83.01); box(e, 4, 14, 8.35, 25.35, 79.6, 83.01); box(e, -14.2, 24.8, -15.5, -10.45, 87.01, 88.01); box(e, -14.2, 24.8, 10.45, 15.5, 87.01, 88.01); }
-  { const e = elx(BLUEPCB); box(e, 12.64, 22.8, -3.85, 3.77, 76.01, 81.01); box(e, -0.6, 12.4, -5, 5, 76.01, 80.01); box(e, -17.2, -1.2, -29.55, -8.55, 76.01, 80.01);
-    box(e, -19, -1.2, 11.55, 29.35, 76.01, 85.01); box(e, -26.56, -16.4, -8.25, 9.53, 76.01, 82.01); box(e, -25.22, -17.6, -29.35, -19.19, 76.01, 81.01); box(e, -0.7, 24.8, 15.75, 22.45, 83.21, 86.01); }
-  { const e = elx(METAL); box(e, 13.4, 25.4, -9.85, 9.85, 85.01, 88.01); box(e, 2, 16, -9, 9, 89.6, 92.81); }
-  { const e = elx(GOLD); for (let i = 0; i < 8; i++){ box(e, -12 + i * 2.54, -11 + i * 2.54, -14.6, -12.6, 89.6, 91.2); box(e, -12 + i * 2.54, -11 + i * 2.54, 12.6, 14.6, 89.6, 91.2); } }
+  buttonBoard([0, 0, 44]);
+  deckBoards([0, 0, 22]);   // the deck electronics (hidden under a printed shell until TAKE APART)
   canopy(add('shell', 'Clear top cover (vacuum formed, replaces the printed top shell)', [0, 0, 40], {when: 'clear', glass: true}));
+  fullShell(add('fshell', 'FullShell', [0, 0, 40], {k: 0, when: 'full'}));   // full printed shell: replaces TopShellRaised when FULL SHELL is chosen
 
   /* ---------------- legs and wheels, mirrored: s = -1 is the left side (files *_L), s = 1 the right ---------------- */
   for (const s of [-1, 1]){
@@ -1161,9 +1411,8 @@ const ROBOT = (() => {
     }
     // magnet holder (7.6 OD x 3.2) on the wheel motor shaft tip, facing the encoder board; placed from the docs, not in the assembly
     lathe(add('mag', 'Magnet holder ' + (k + 1), [0, s * 14, -6], {k}), A, L([[1.5, 23.2], [3.8, 23.2], [3.8, 26.4], [1.5, 26.4], [1.5, 23.2]]), 16);
-    { // encoder board (AS5600, 25.4 x 17.8, turned 8.5 degrees) on the inboard face of the calf
-      const e = add(null, 'Encoder board AS5600 (not printed)', [0, s * 10, -6], {fix: BLUEPCB, spec: 1.3});
-      ext(e, 'y', rot(rect(-12.7, 12.7, 18.1, 35.9), A, 8.5), [], ...Y(21, 22.6));
+    { // encoder board (AS5600, PCB block) on the inboard face of the calf, and its screws
+      encoderBoard(s, Y);
       const sh = add(null, 'Screws (not printed)', [0, s * 10, -6], {fix: STEEL, spec: 1.8});
       lathe(sh, [8.76, 35.16], L([[0, 19.2], [2.3, 19.2], [2.3, 21], [0, 21]]), 10); lathe(sh, [-8.76, 18.82], L([[0, 19.2], [2.3, 19.2], [2.3, 21], [0, 21]]), 10);
     }
@@ -1174,8 +1423,17 @@ const ROBOT = (() => {
       lathe(m, T, L([[1.5, 40.8], [2.99, 40.8], [2.99, 44.8], [1.5, 44.8]]), 12); lathe(m, T, L([[0, 44.8], [3.5, 44.8], [3.5, 46.3], [0, 46.3]]), 14);
       lathe(m, Q, L([[0, 39.8], [1.49, 39.8], [1.49, 42.8], [0, 42.8]]), 10); lathe(m, Q, L([[1.5, 40.8], [2.99, 40.8], [2.99, 42.8], [1.5, 42.8]]), 12);
       lathe(m, Q, L([[0, 42.8], [3.5, 42.8], [3.5, 44.3], [0, 44.3]]), 14);
-      const f = add(null, 'Hip gearmotor flange and coupler (metal, not printed)', [0, s * 16, 0], {fix: METAL, spec: 1.6});
+      const f = add(null, 'Hip servo output flange and coupler (metal, not printed)', [0, s * 24, 0], {fix: METAL, spec: 1.6});
       lathe(f, H, L([[0, 16.75], [4.6, 16.75], [4.6, 29.6], [8.98, 29.6], [8.98, 34.1], [0, 34.1]]), 22);
+    }
+    { // hip servo Feetech STS3032 (placeholder at its CAD size): case in three pieces as in the assembly STEP (WJ-WK00-0025 bottom, -0024 middle,
+      // -0023 top with the mounting ears), 32 x 12 x 28.5 overall; output on the hip axis, under the flange and coupler. Inside the body: seen when taken apart.
+      const sv = add(null, 'Hip servo STS3032 ' + LR + ' (not printed)', [0, s * 18, -44], {fix: [0.2, 0.2, 0.22], spec: 1.1});
+      box(sv, -19.2, 3.8, ...Y(1.0, 9.6), 57.41, 69.41); box(sv, -19.2, 3.8, ...Y(9.6, 20.37), 57.41, 69.41);
+      const se = add(null, 'Hip servo STS3032 ' + LR + ' (not printed)', [0, s * 18, -44], {fix: [0.27, 0.27, 0.29], spec: 1.3});
+      box(se, -23.7, 8.3, ...Y(20.37, 29.5), 57.41, 69.41);
+      const sl = add(null, 'Hip servo STS3032 ' + LR + ' (not printed)', [0, s * 18, -44], {fix: [0.82, 0.83, 0.85], spec: 0.6});
+      const yl = Y(11, 19); tri(sl, [-16, yl[0], 69.43], [-3, yl[0], 69.43], [-3, yl[1], 69.43]); tri(sl, [-16, yl[0], 69.43], [-3, yl[1], 69.43], [-16, yl[1], 69.43]);   // label
     }
     { // wheel motor, 2208 gimbal outrunner: spoked base with Ø16 screw circle, stator windings, rotor bell with an end groove, shaft boss, flat cable
       const ex = [0, s * 50, -6], fx = {fix: [0.18, 0.18, 0.2], spec: 1.7};
@@ -1222,7 +1480,16 @@ const ROBOT = (() => {
    ============================================================ */
 const C = CORE, CFG = C.CFG;
 const $ = id => document.getElementById(id);
-const GROUPS = Object.keys(CFG.parts), MATS = Object.keys(CFG.filament), SLOTS = C.slots(CFG);
+const MATS = Object.keys(CFG.filament);
+/* FULL SHELL (build 2026-12-10.1): the third TOP COVER choice. An app-level part group, 'fshell', takes the place of 'shell' in a derived
+   config while it is chosen; themes.json, the embedded CFG and the core stay as they are. Its color is kept with the cover choice in the
+   browser prefs (design files hold the themes.json groups only); by default it follows the side panels. */
+const FULL = Object.freeze({g: 'fshell', part: Object.freeze({material: 'PETG-CF', label: 'FullShell', files: Object.freeze(['2026-12-10.1_FullShell.stl']),
+  settings: '0.4 nozzle, 0.2 mm layers, 4 walls, 5 top/5 bottom, 25% infill, top face down on textured PEI, seam at the rear center, supports off ' +
+    '(the 0.8 mm pin pockets and the counterbore floors bridge)'})});
+const CFGF = Object.freeze(Object.assign({}, CFG, {parts: Object.freeze(Object.fromEntries(Object.keys(CFG.parts).map(g => g === 'shell' ? [FULL.g, FULL.part] : [g, CFG.parts[g]])))}));
+let PCFG = CFG, GROUPS = Object.keys(CFG.parts), SLOTS = C.slots(CFG);
+function setParts(){ PCFG = S.cover === 'full' ? CFGF : CFG; GROUPS = Object.keys(PCFG.parts); SLOTS = C.slots(PCFG); }
 const own = (o, k) => o !== null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
 const PRESETS = [
   ['p1s', 'BAMBU LAB P1S / P2S / X1', 256, 256],
@@ -1234,13 +1501,13 @@ const PREF_KEY = 'gantrel.design.v1';
 /* plain names for the customizer; a part group this list does not know falls back to its label in themes.json */
 const FRIENDLY = {side: 'Side panels', bottom: 'Belly panel', base: 'Body core', motor: 'Motor mount', rod: 'Leg rods', thigh: 'Upper legs',
   tcov: 'Upper leg covers', ccov: 'Front pillars', calf: 'Lower legs', hub: 'Wheel hubs', ring: 'Wheel rings', deck: 'Top deck',
-  fuse: 'Fuse clip', shell: 'Top shell', mag: 'Magnet holders'};
+  fuse: 'Fuse clip', shell: 'Top shell', fshell: 'Full shell', mag: 'Magnet holders'};
 const friendly = g => own(FRIENDLY, g) ? FRIENDLY[g] : own(CFG.parts, g) ? CFG.parts[g].label : '';
 /* clear top cover (concept): tint name -> [r, g, b, opacity] */
 const TINTS = {clear: [0.86, 0.95, 1.0, 0.13], smoke: [0.1, 0.1, 0.12, 0.5], amber: [1.0, 0.6, 0.12, 0.3], blue: [0.25, 0.6, 1.0, 0.28], green: [0.55, 0.95, 0.3, 0.26]};
 const COVER_NOTE = 'Concept cover: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. ' +
-  'It takes the place of the printed top shell so the electronics show through. The cover and mold are modeled as build 2026-12-09.12 ' +
-  '(TopCover_ClearPETG_0.75mm_2026-12-09.12 and TopCover_Mold_2026-12-09.12, STL and STEP); print the mold, not the cover. They are kept with the project files, not in this app.';
+  'It takes the place of the printed top shell so the electronics show through. It sits on the two front standoffs with the two existing M2x4 top screws (an M2 washer under each head is advised) and rests on both side panel tops. ' +
+  'The cover and mold are modeled as build 2026-12-10.32 (2026-12-10.32_ClearCover and 2026-12-10.32_CoverMold, STL and STEP); print the mold, not the cover. They are kept with the project files, not in this app.';
 
 function h(tag, props, ...kids){
   const e = document.createElement(tag);
@@ -1274,7 +1541,7 @@ const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w
 /* ---------- state ---------- */
 const S = {
   sk: 'carbon_core', ak: 'pit_crew', useCustom: false, custom: null,
-  cover: 'shell', tint: 'clear',
+  cover: 'shell', tint: 'clear', fshell: null,
   files: [], nextId: 1,
   skip: new Set(), copies: {},
   bed: {preset: 'ad5m', W: 220, D: 220, margin: 10, gap: 8}, unit: 'mm',
@@ -1286,13 +1553,14 @@ const S = {
 if (!own(CFG.structural, S.sk)) S.sk = Object.keys(CFG.structural)[0];
 if (!own(CFG.accent, S.ak)) S.ak = Object.keys(CFG.accent)[0];
 for (const g of GROUPS) S.copies[g] = CFG.parts[g].files.length;
+S.copies[FULL.g] = FULL.part.files.length;
 for (const m of MATS){ const p = CFG.print_profiles[m]; S.prof[m] = {nozzle: p.nozzle_c, bed: p.bed_c, fan: p.part_fan, speed: p.max_speed_mm_s}; }
 let R = {plates: [], use: [], msgs: [], ok: false};
 
 /* theme preferences only (no file names, no geometry, nothing personal) */
 function savePrefs(){
   try {
-    localStorage.setItem(PREF_KEY, JSON.stringify({sk: S.sk, ak: S.ak, useCustom: S.useCustom, cover: S.cover, tint: S.tint,
+    localStorage.setItem(PREF_KEY, JSON.stringify({sk: S.sk, ak: S.ak, useCustom: S.useCustom, cover: S.cover, tint: S.tint, fshell: S.fshell,
       custom: S.custom ? JSON.parse(C.themeToJSON(S.custom)) : null}));
   } catch (e){ /* storage off: fine */ }
 }
@@ -1303,7 +1571,9 @@ function loadPrefs(){
   if (typeof o.ak === 'string' && Object.prototype.hasOwnProperty.call(CFG.accent, o.ak)) S.ak = o.ak;
   if (o.custom){ try { S.custom = C.validateTheme(JSON.stringify(o.custom), CFG); } catch (e){ S.custom = null; } }
   S.useCustom = !!(o.useCustom === true && S.custom);
-  if (o.cover === 'clear' || o.cover === 'shell') S.cover = o.cover;
+  if (o.cover === 'clear' || o.cover === 'shell' || o.cover === 'full') S.cover = o.cover;
+  if (typeof o.fshell === 'string' && C.colorNameOK(o.fshell) && own(pal()[FULL.part.material], o.fshell)) S.fshell = o.fshell;
+  setParts();
   if (typeof o.tint === 'string' && own(TINTS, o.tint)) S.tint = o.tint;
 }
 
@@ -1317,7 +1587,15 @@ function spoolOf(m, c){
   if (!S.spool[k]) S.spool[k] = {g: CFG.filament[m].spool_g || 0, rho: CFG.filament[m].density_g_cm3};
   return S.spool[k];
 }
-function currentColors(){ return S.useCustom && S.custom ? S.custom.colors : C.themeColors(CFG, S.sk, S.ak); }
+function baseColors(){ return S.useCustom && S.custom ? S.custom.colors : C.themeColors(CFG, S.sk, S.ak); }
+/* the colors of the part groups in use: with FULL SHELL, 'shell' gives way to 'fshell' (the chosen color, else the side panel color) */
+function currentColors(){
+  const b = baseColors(); if (S.cover !== 'full') return b;
+  const m = FULL.part.material, pm = pal()[m], out = {};
+  for (const g of Object.keys(b)) if (g !== 'shell') out[g] = b[g];
+  out[FULL.g] = S.fshell && own(pm, S.fshell) ? S.fshell : CFG.parts.side.material === m && own(pm, b.side) ? b.side : Object.keys(pm)[0];
+  return out;
+}
 function themeKey(){
   return S.useCustom && S.custom ? 'custom-' + S.custom.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') : S.sk + '+' + S.ak;
 }
@@ -1360,17 +1638,17 @@ function validateInputs(msgs){
 }
 function recompute(){
   const msgs = []; let ok = validateInputs(msgs), colors = null;
-  try { colors = currentColors(); C.checkColors(CFG, colors, pal()); } catch (e){ msgs.push(['e', 'Theme: ' + e.message]); ok = false; colors = null; }
+  try { colors = currentColors(); C.checkColors(PCFG, colors, pal()); } catch (e){ msgs.push(['e', 'Theme: ' + e.message]); ok = false; colors = null; }
   let res = {plates: [], use: [], missing: []};
   if (colors){
     try {
-      res = C.makePlates({cfg: CFG, colors, hex: hexOf, rho: (m, c) => spoolOf(m, c).rho, geom,
+      res = C.makePlates({cfg: PCFG, colors, hex: hexOf, rho: (m, c) => spoolOf(m, c).rho, geom,
         skip: skipSet(), copies: S.copies, area: areaOf()});
     } catch (e){ msgs.push(['e', e.message]); ok = false; }
   }
   for (const f of S.files) if (f.splitErr && f.slot) msgs.push(['e', clip(f.name, 80) + ': ' + f.splitErr]);
   if (res.missing.length){
-    msgs.push(['w', 'Load or mark as printed: ' + res.missing.map(g => CFG.parts[g].label).join(', ') + '. Export needs every part group.']);
+    msgs.push(['w', 'Load or mark as printed: ' + res.missing.map(g => PCFG.parts[g].label).join(', ') + '. Export needs every part group.']);
     ok = false;
   }
   const sp = C.spoolProblems(res.use, (m, c) => spoolOf(m, c).g);
@@ -1382,7 +1660,8 @@ function recompute(){
   if (!res.plates.length && !msgs.length) msgs.push(GROUPS.every(skipped)
     ? ['w', 'Every part group is marked printed (or set to 0 copies): there is nothing to plate. Untick a group in PARTS to export it.']
     : ['w', 'Load your STL files to build plates (FILES tab, or drop them anywhere).']);
-  if (S.cover === 'clear') msgs.push(['w', 'Clear top cover: the cover is vacuum formed, not printed. Print its mold, TopCover_Mold_2026-12-09.12 (kept with the project files, not in this app). The printed top shell is still in the plates; tick it as PRINTED in PARTS to leave it out.']);
+  if (S.cover === 'full') msgs.push(['w', 'Full shell: one PETG-CF piece, ' + FULL.part.files[0] + ', replaces TopShellRaised. It goes on with the two existing M2x4 top screws on the standoffs and two straps over the side panel tops. Pierce the 0.2 mm layer at the bottom of each counterbore with the screw.']);
+  if (S.cover === 'clear') msgs.push(['w', 'Clear top cover: the cover is vacuum formed, not printed. Print its mold, 2026-12-10.32_CoverMold (kept with the project files, not in this app). The printed top shell is still in the plates; tick it as PRINTED in PARTS to leave it out.']);
   if (ok && res.plates.length) msgs.push(['g', res.plates.length + ' plates ready. Spool check passed.']);
   if (S.plate >= res.plates.length) S.plate = -1;
   R = {plates: res.plates, use: res.use, missing: res.missing, msgs, ok: ok && res.plates.length > 0, colors};
@@ -1459,13 +1738,13 @@ function download(bytes, name, type){
 const mmTxt = v => String(+(+v).toFixed(2));   // inch input converted to mm: 12.700000000000001 -> 12.7
 function mdText(){
   const skip = GROUPS.filter(skipped);
-  const copiesNote = GROUPS.filter(g => !skipped(g) && S.copies[g] !== CFG.parts[g].files.length)
-    .map(g => CFG.parts[g].label + ' ' + S.copies[g] + ' (default ' + CFG.parts[g].files.length + ')');
+  const copiesNote = GROUPS.filter(g => !skipped(g) && S.copies[g] !== PCFG.parts[g].files.length)
+    .map(g => PCFG.parts[g].label + ' ' + S.copies[g] + ' (default ' + PCFG.parts[g].files.length + ')');
   const pr = PRESETS.find(p => p[0] === S.bed.preset);
   // theme names in backticks: a name like www.example.com must not turn into a link in a Markdown viewer
   const themeLine = S.useCustom && S.custom ? 'custom theme `' + S.custom.name + '`'
     : 'structural `' + CFG.structural[S.sk].name + '` + accent `' + CFG.accent[S.ak].name + '`';
-  return C.printSettingsMD({cfg: CFG, build: S.build, themeLine, area: areaOf(), use: R.use, plates: R.plates, prof: S.prof, skip, copiesNote,
+  return C.printSettingsMD({cfg: PCFG, build: S.build, themeLine, area: areaOf(), use: R.use, plates: R.plates, prof: S.prof, skip, copiesNote,
     bedLine: 'Bed: ' + (pr && pr[0] !== 'custom' ? pr[1].toLowerCase().replace(/(^|[\s/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) + ', ' : '') +
       S.bed.W.toFixed(0) + ' x ' + S.bed.D.toFixed(0) + ' mm, margin ' + mmTxt(S.bed.margin) + ' mm, part gap ' + mmTxt(S.bed.gap) + ' mm.'});
 }
@@ -1541,30 +1820,149 @@ function renderMsgs(){
 /* ============================================================
    CUSTOMIZER  (the main screen)
    ============================================================ */
-/* small side view of the robot for a style card, drawn with SVG DOM calls; every color is a checked #RRGGBB */
+/* TILES-BEGIN  style-card robot: a miniature of the 3D robot itself (the CAD-matched ROBOT triangles, printed top shell, not taken
+   apart), seen from the 3D view's 3/4 camera. Once, at start, a small z-buffer in plain JS draws every triangle and keeps, per pixel,
+   which part it shows and at which of three light levels (same lights as the 3D shader). Each part-and-light region is then traced along
+   the pixel edges and simplified into one SVG path. Paths are made only from those numbers; a card only sets checked #RRGGBB fills. */
+const TILE = (() => {
+  const yaw = 0.78, pit = 0.26, RW = 150, LV = [0.52, 0.78, 1.04];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+  const E = [cp * cy, cp * sy, sp], RT = [-sy, cy, 0], UP = [-sp * cy, -sp * sy, cp];
+  const unit = v => { const m = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / m); }, LA = unit([0.45, 0.30, 0.84]), LB = unit([-0.6, -0.5, 0.25]);
+  const list = ROBOT.parts.filter(p => !p.glass && (!p.when || p.when === 'shell') && !/^(Motor driver board|Regulator board|IMU board|Perfboard|Controller board|Motor 1 cable run|Hip servo STS3032)/.test(p.name));
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const p of list) for (let i = 0; i < p.pos.length; i += 3){
+    const u = p.pos[i] * RT[0] + p.pos[i + 1] * RT[1], v = -(p.pos[i] * UP[0] + p.pos[i + 1] * UP[1] + p.pos[i + 2] * UP[2]);
+    if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+  }
+  const pad = 0.03 * (u1 - u0), Wd = u1 - u0 + 2 * pad, Hd = v1 - v0 + 2 * pad, w = Math.max(Wd, Hd * 64 / 53), sc = RW / w, RH = Math.round(w * 53 / 64 * sc);   // cards keep their 64 x 53 shape
+  const ox = u0 - pad - (w - Wd) / 2, oy = v0 - pad - (w * 53 / 64 - Hd) / 2;
+  const zb = new Float32Array(RW * RH).fill(-Infinity), lab = new Int32Array(RW * RH).fill(-1), keys = new Map(), labs = [];
+  const X = [0, 0, 0], Y = [0, 0, 0], D = [0, 0, 0];
+  for (const p of list){
+    const a = p.pos, src = p.g ? 'g' + p.g : 'f' + Array.prototype.join.call(p.fix, ',');
+    for (let i = 0; i < a.length; i += 9){
+      for (let k = 0; k < 3; k++){ const x = a[i + 3 * k], y = a[i + 3 * k + 1], z = a[i + 3 * k + 2];
+        X[k] = (x * RT[0] + y * RT[1] - ox) * sc; Y[k] = (-(x * UP[0] + y * UP[1] + z * UP[2]) - oy) * sc; D[k] = x * E[0] + y * E[1] + z * E[2]; }
+      const ar = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
+      if (Math.abs(ar) < 1e-9) continue;
+      const e1 = [a[i + 3] - a[i], a[i + 4] - a[i + 1], a[i + 5] - a[i + 2]], e2 = [a[i + 6] - a[i], a[i + 7] - a[i + 1], a[i + 8] - a[i + 2]];
+      let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const m = Math.hypot(n[0], n[1], n[2]); if (!m) continue;
+      n = n.map(c => c / m); if (n[0] * E[0] + n[1] * E[1] + n[2] * E[2] < 0) n = n.map(c => -c);   // two-sided, like the shader
+      const li = Math.max(n[0] * LA[0] + n[1] * LA[1] + n[2] * LA[2], 0) * 0.72 + Math.max(n[0] * LB[0] + n[1] * LB[1] + n[2] * LB[2], 0) * 0.24 + 0.24;
+      let lv = 0; for (let k = 1; k < LV.length; k++) if (Math.abs(LV[k] - li) < Math.abs(LV[lv] - li)) lv = k;
+      const key = src + '/' + lv; let id = keys.get(key);
+      if (id === undefined){ id = labs.length; labs.push({p, k: LV[lv]}); keys.set(key, id); }
+      const xa = Math.max(0, Math.floor(Math.min(X[0], X[1], X[2]))), xb = Math.min(RW - 1, Math.ceil(Math.max(X[0], X[1], X[2])));
+      const ya = Math.max(0, Math.floor(Math.min(Y[0], Y[1], Y[2]))), yb = Math.min(RH - 1, Math.ceil(Math.max(Y[0], Y[1], Y[2])));
+      for (let py = ya; py <= yb; py++) for (let px = xa; px <= xb; px++){
+        const cx = px + 0.5, cyy = py + 0.5;
+        const w0 = ((X[1] - cx) * (Y[2] - cyy) - (X[2] - cx) * (Y[1] - cyy)) / ar, w1 = ((X[2] - cx) * (Y[0] - cyy) - (X[0] - cx) * (Y[2] - cyy)) / ar, w2 = 1 - w0 - w1;
+        if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+        const d = w0 * D[0] + w1 * D[1] + w2 * D[2], j = py * RW + px;
+        if (d > zb[j]){ zb[j] = d; lab[j] = id; }
+      }
+    }
+  }
+  /* trace: for each region, the pixel edges with the region on their right, joined into loops, then simplified */
+  const W1 = RW + 1, SIL = labs.length, ed = Array.from({length: SIL + 1}, () => []);
+  const edge = (L, a, b) => { ed[L].push(a, b); };
+  for (let py = 0; py < RH; py++) for (let px = 0; px < RW; px++){
+    const j = py * RW + px, L = lab[j]; if (L < 0) continue;
+    const t = py ? lab[j - RW] : -1, r = px < RW - 1 ? lab[j + 1] : -1, b = py < RH - 1 ? lab[j + RW] : -1, l = px ? lab[j - 1] : -1;
+    const A = py * W1 + px, B = A + 1, Cc = A + W1 + 1, Dd = A + W1;
+    if (t !== L) edge(L, A, B); if (r !== L) edge(L, B, Cc); if (b !== L) edge(L, Cc, Dd); if (l !== L) edge(L, Dd, A);
+    if (t < 0) edge(SIL, A, B); if (r < 0) edge(SIL, B, Cc); if (b < 0) edge(SIL, Cc, Dd); if (l < 0) edge(SIL, Dd, A);
+  }
+  const dp = (q, a, b, tol, keep) => {   // Douglas-Peucker between q[a] and q[b]
+    let best = -1, bi = -1; const [ax, ay] = q[a], [bx, by] = q[b], L = Math.hypot(bx - ax, by - ay) || 1;
+    for (let i = a + 1; i < b; i++){ const d = Math.abs((bx - ax) * (ay - q[i][1]) - (ax - q[i][0]) * (by - ay)) / L; if (d > best){ best = d; bi = i; } }
+    if (best > tol){ keep[bi] = 1; dp(q, a, bi, tol, keep); dp(q, bi, b, tol, keep); }
+  };
+  function trace(e){
+    const out = new Map(), used = new Uint8Array(e.length / 2), loops = [];
+    for (let i = 0; i < e.length; i += 2){ const l = out.get(e[i]); if (l) l.push(i); else out.set(e[i], [i]); }
+    for (let s = 0; s < e.length; s += 2){
+      if (used[s / 2]) continue;
+      const q = []; let i = s;
+      while (i >= 0){ used[i / 2] = 1; q.push([e[i] % W1, Math.floor(e[i] / W1)]); const l = out.get(e[i + 1]); i = -1; if (l) for (const c of l) if (!used[c / 2]){ i = c; break; } }
+      let ar = 0; for (let k = 0; k < q.length; k++){ const r = q[(k + 1) % q.length]; ar += q[k][0] * r[1] - r[0] * q[k][1]; }
+      if (Math.abs(ar) < 16) continue;   // specks under 8 px2
+      let far = 0, fd = -1; for (let k = 1; k < q.length; k++){ const d = (q[k][0] - q[0][0]) ** 2 + (q[k][1] - q[0][1]) ** 2; if (d > fd){ fd = d; far = k; } }
+      const c = q.concat([q[0]]), keep = new Uint8Array(c.length); keep[0] = keep[far] = keep[c.length - 1] = 1;
+      dp(c, 0, far, 0.8, keep); dp(c, far, c.length - 1, 0.8, keep);
+      const r = c.filter((_, k) => keep[k] && k < c.length - 1);
+      if (r.length > 2) loops.push({r, ar});
+    }
+    /* one path per outer loop with the holes inside it: small paths are much cheaper to paint than one path across the card */
+    const inside = (pt, q) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > pt[1]) !== (q[j][1] > pt[1]) && pt[0] < (q[j][0] - q[i][0]) * (pt[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
+    const outs = loops.filter(l => l.ar > 0).sort((a, b) => a.ar - b.ar).map(l => ({l, d: 'M' + l.r.map(pt => pt[0] + ' ' + pt[1]).join('L') + 'Z'}));
+    for (const h of loops.filter(l => l.ar < 0)){
+      const o = outs.find(o => inside([h.r[0][0] + 0.5, h.r[0][1] + 0.5], o.l.r) || inside(h.r[0], o.l.r));
+      if (o) o.d += 'M' + h.r.map(pt => pt[0] + ' ' + pt[1]).join('L') + 'Z';
+    }
+    return outs.map(o => o.d);
+  }
+  const regions = [];
+  for (let L = 0; L < SIL; L++){   // near-black unthemed parts (tires, cables) and small metal bits stay in the dark whole-robot fill
+    const p = labs[L].p; if (!p.g && (Math.max(...p.fix) < 0.09 || !/^(Fuse holder|Power button|Wheel motor)/.test(p.name))) continue;
+    const ds = trace(ed[L]); if (ds.length) regions.push({p, k: labs[L].k, ds});
+  }
+  return {box: '0 0 ' + RW + ' ' + RH, sil: trace(ed[SIL]), regions};
+})();
+const cardSig = new WeakMap(), colorSig = cols => JSON.stringify(Object.keys(CFG.parts).map(g => own(cols, g) ? hexOf(CFG.parts[g].material, cols[g]) : ''));
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+const fixHex = f => '#' + Array.prototype.map.call(f, v => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0')).join('');
+/* the style-card robot for one set of part colors; every fill is a checked #RRGGBB, built with SVG DOM calls */
 function glyph(cols){
   const hx = g => { const v = own(CFG.parts, g) && own(cols, g) ? hexOf(CFG.parts[g].material, cols[g]) : '#808080'; return C.HEX_RE.test(v) ? v : '#808080'; };
-  const s = svgEl('svg', {viewBox: '0 0 64 53', class: 'gly', 'aria-hidden': 'true'});
-  const fill = (tag, a, g) => { const e = svgEl(tag, a); e.setAttribute('fill', g.charAt(0) === '#' ? g : hx(g)); e.setAttribute('class', 'f'); s.append(e); };
-  const line = (x1, y1, x2, y2, w, g) => s.append(svgEl('line', {x1, y1, x2, y2, stroke: hx(g), 'stroke-width': w, 'stroke-linecap': 'round'}));
-  fill('polygon', {points: '18,11 40,11 38,5 34,3 22,3 19,5'}, 'shell');
-  fill('rect', {x: 13, y: 11, width: 32, height: 2.2}, 'deck');
-  fill('rect', {x: 13, y: 8.8, width: 3.4, height: 2.2}, 'fuse');
-  fill('circle', {cx: 42.5, cy: 9.9, r: 1.3}, 'mag');
-  fill('rect', {x: 14, y: 13.2, width: 30, height: 20, rx: 2.5}, 'side');
-  fill('rect', {x: 41, y: 15, width: 3, height: 16.4}, 'base');
-  fill('rect', {x: 44, y: 15, width: 1.7, height: 16.4}, 'ccov');
-  fill('rect', {x: 16, y: 33.2, width: 26, height: 1.7}, 'bottom');
-  fill('circle', {cx: 26, cy: 24, r: 5.2}, 'motor');
-  line(19, 29, 37, 43, 1.7, 'rod');
-  line(44, 38, 25, 41, 5, 'calf');
-  line(26, 24, 44, 38, 6.4, 'thigh');
-  line(26, 24, 44, 38, 2.6, 'tcov');
-  fill('circle', {cx: 25, cy: 41, r: 11.2}, '#131315');
-  fill('circle', {cx: 25, cy: 41, r: 8.2}, 'hub');
-  s.append(svgEl('circle', {cx: 25, cy: 41, r: 5.6, fill: 'none', stroke: hx('ring'), 'stroke-width': 2.2}));
+  const s = svgEl('svg', {viewBox: TILE.box, class: 'gly', 'aria-hidden': 'true'});
+  cardSig.set(s, colorSig(cols));
+  for (const d of TILE.sil) s.append(svgEl('path', {d, class: 'o', 'fill-rule': 'evenodd'}));   // whole robot: dark fill and a light rim
+  for (const r of TILE.regions){
+    const base = r.p.g ? hx(r.p.g) : fixHex(r.p.fix), c = C.HEX_RE.test(base) ? shade(base, r.k) : '';
+    if (C.HEX_RE.test(c)) for (const d of r.ds) s.append(svgEl('path', {d, fill: c, 'fill-rule': 'evenodd'}));
+  }
   return s;
 }
+/* the card pictures are repainted once the robot has settled (no color fade, take-apart or tray move for 0.9 s; at most 4 s late), a few
+   at a time, and only the ones whose colors changed: on a slow or software-rendered GPU, repainting 25 pictures takes long enough to make the
+   3D view stutter. The picked-card marks change at once. */
+let cardsT = 0, cardsQ = [], cardsW = 0, cardsB = 0;
+const busy3D = () => Math.abs(EX - (S.explode ? 1 : 0)) > 0.003 || Math.abs(SH - (S.sel ? 1 : 0)) > 0.003 ||
+  Object.keys(COL).some(g => COL[g].cur.some((v, i) => Math.abs(v - COL[g].tgt[i]) > 0.004));
+function cardCols(kind, k){
+  const t = CFG[kind][k], cols = Object.assign({}, R.colors || {});
+  for (const g of Object.keys(t.colors)) if (own(CFG.parts, g)) cols[g] = t.colors[g];
+  return cols;
+}
+function renderCardsSoon(){
+  const cur = R.colors || {}, q = [];
+  for (const [id, kind] of [['cardsS', 'structural'], ['cardsA', 'accent']]){
+    const box = $(id), keys = Object.keys(CFG[kind]);
+    if (box.children.length !== keys.length){ clearTimeout(cardsT); cardsT = 0; cardsQ = []; renderCards(); return; }   // first build: all now
+    keys.forEach((k, i) => { const on = Object.keys(CFG[kind][k].colors).every(g => cur[g] === CFG[kind][k].colors[g]), b = box.children[i];
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); q.push([b, kind, k]); });
+  }
+  cardsQ = q; cardsW = cardsB = performance.now();
+  if (!cardsT) cardsT = setTimeout(cardsTick, 100);
+}
+function cardsTick(){
+  cardsT = 0;
+  if (!cardsQ.length) return;
+  const now = performance.now(); if (busy3D()) cardsB = now;
+  if (now - cardsB < 900 && now - cardsW < 4000){ cardsT = setTimeout(cardsTick, 100); return; }   // the robot is still moving
+  for (let n = 0; n < 5 && cardsQ.length;){
+    const [b, kind, k] = cardsQ.shift(), old = b.isConnected && own(CFG[kind], k) ? b.querySelector('svg.gly') : null;
+    if (!old) continue;
+    const cols = cardCols(kind, k);
+    if (cardSig.get(old) === colorSig(cols)) continue;
+    old.replaceWith(glyph(cols)); n++;
+  }
+  if (cardsQ.length) cardsT = setTimeout(cardsTick, 50);
+}
+/* TILES-END */
 function card(kind, k){
   const t = CFG[kind][k], cur = R.colors || {}, cols = Object.assign({}, cur);
   for (const g of Object.keys(t.colors)) if (own(CFG.parts, g)) cols[g] = t.colors[g];
@@ -1582,7 +1980,7 @@ function renderCards(){
 /* a style card paints its own set of parts; in a custom design the other parts keep their colors */
 function applyCard(kind, k){
   if (!own(CFG[kind], k)) return;
-  if (kind === 'structural') S.sk = k; else S.ak = k;
+  if (kind === 'structural'){ S.sk = k; S.fshell = null; } else S.ak = k;   // a body style also resets the full shell to its side color
   if (S.useCustom && S.custom){
     const t = CFG[kind][k].colors;
     for (const g of Object.keys(t)) if (own(S.custom.colors, g)) S.custom.colors[g] = t[g];
@@ -1591,10 +1989,14 @@ function applyCard(kind, k){
 }
 function shuffle(){
   const pickKey = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
-  S.sk = pickKey(CFG.structural); S.ak = pickKey(CFG.accent); S.useCustom = false; S.addOpen = false;
+  S.sk = pickKey(CFG.structural); S.ak = pickKey(CFG.accent); S.useCustom = false; S.addOpen = false; S.fshell = null;
   savePrefs(); recompute();
 }
 function setPartColor(g, c){
+  if (g === FULL.g){   // the full shell's color lives with the cover choice (prefs), not in the design
+    if (S.cover !== 'full' || !C.colorNameOK(c) || !own(pal()[FULL.part.material], c)) return;
+    S.fshell = c; savePrefs(); recompute(); return;
+  }
   if (!own(CFG.parts, g)) return;
   const m = CFG.parts[g].material;
   if (!C.colorNameOK(c) || !own(pal()[m], c)) return;
@@ -1603,8 +2005,8 @@ function setPartColor(g, c){
   S.custom.colors[g] = c; savePrefs(); recompute();
 }
 function addColor(g, name, hex){
-  if (!own(CFG.parts, g)) return;
-  const m = CFG.parts[g].material, c = String(name).trim().toLowerCase(), hx = String(hex).toUpperCase();
+  if (!own(PCFG.parts, g)) return;
+  const m = PCFG.parts[g].material, c = String(name).trim().toLowerCase(), hx = String(hex).toUpperCase();
   if (!C.CNAME_RE.test(c)){ flash('e', 'Color names: 1-20 lowercase letters, digits or -.'); return; }
   if (!C.colorNameOK(c)){ flash('e', c + ' is a reserved name; pick another color name.'); return; }
   if (!C.HEX_RE.test(hx)){ flash('e', 'Color must be #RRGGBB.'); return; }
@@ -1614,16 +2016,20 @@ function addColor(g, name, hex){
   const t = S.custom; if (!t) return;
   if (!own(t.palette, m)) t.palette[m] = Object.create(null);
   if (Object.keys(t.palette[m]).length >= C.LIMITS.colorsPerMaterial){ flash('e', 'Up to ' + C.LIMITS.colorsPerMaterial + ' extra colors per material.'); return; }
-  t.palette[m][c] = hx; t.colors[g] = c; S.addOpen = false; savePrefs(); recompute();
+  t.palette[m][c] = hx; if (g === FULL.g) S.fshell = c; else t.colors[g] = c; S.addOpen = false; savePrefs(); recompute();
 }
 function removeColor(m, c){
   const t = S.custom; if (!t || !own(t.palette, m) || !own(t.palette[m], c)) return;
-  if (GROUPS.some(g => CFG.parts[g].material === m && t.colors[g] === c)){ flash('e', c + ' is still used by a part. Give that part another color first.'); return; }
+  if (GROUPS.some(g => PCFG.parts[g].material === m && (g === FULL.g ? S.fshell : t.colors[g]) === c)){ flash('e', c + ' is still used by a part. Give that part another color first.'); return; }
   delete t.palette[m][c]; savePrefs(); recompute();
 }
-function setCover(v){ S.cover = v === 'clear' ? 'clear' : 'shell'; savePrefs(); recompute(); }
+function setCover(v){
+  S.cover = v === 'clear' || v === 'full' ? v : 'shell'; setParts();
+  if (S.sel && !own(PCFG.parts, S.sel)) S.sel = S.cover === 'full' ? FULL.g : 'shell';
+  savePrefs(); rematch(); recompute();
+}
 function selectPart(g){
-  S.sel = g && own(CFG.parts, g) ? g : null; S.addOpen = false; selT = performance.now();
+  S.sel = g && own(PCFG.parts, g) ? g : null; S.addOpen = false; selT = performance.now();
   renderTray(); renderPartChips(); kick();
 }
 function setHover(g){ if (S.hover === g) return; S.hover = g; kick(); }
@@ -1633,14 +2039,14 @@ function renderPartChips(){
     const glass = g === 'shell' && S.cover === 'clear';
     box.append(h('button', {class: 'pchip' + (S.sel === g ? ' on' : ''), title: 'Recolor: ' + friendly(g), onclick: () => selectPart(S.sel === g ? null : g),
       onpointerenter: () => setHover(g), onpointerleave: () => setHover(null)},
-      glass ? h('span', {class: 'sw'}) : sw(hexOf(CFG.parts[g].material, own(cols, g) ? cols[g] : '')), glass ? 'Clear top cover' : friendly(g)));
+      glass ? h('span', {class: 'sw'}) : sw(hexOf(PCFG.parts[g].material, own(cols, g) ? cols[g] : '')), glass ? 'Clear top cover' : friendly(g)));
   }
   for (const b of $('coverSeg').children) b.classList.toggle('on', b.dataset.c === S.cover);
 }
 function renderTray(){
   const el = $('tray'); el.replaceChildren(); el.classList.toggle('hide', !S.sel);
   if (!S.sel) return;
-  const g = S.sel, m = CFG.parts[g].material, pl = pal(), cur = R.colors ? R.colors[g] : '', isShell = g === 'shell', glass = isShell && S.cover === 'clear';
+  const g = S.sel, m = PCFG.parts[g].material, pl = pal(), cur = R.colors ? R.colors[g] : '', isShell = g === 'shell' || g === FULL.g, glass = isShell && S.cover === 'clear';
   const extra = S.custom && own(S.custom.palette, m) ? S.custom.palette[m] : null;
   const big = hex => { const s = h('span', {class: 'big'}); if (C.HEX_RE.test(hex)) s.style.background = hex; return s; };
   el.append(h('div', {class: 'trh'},
@@ -1648,7 +2054,7 @@ function renderTray(){
     h('div', {class: 'trm', text: glass ? 'Pick a tint' : 'Pick a color · printed in ' + m}),
     glass ? null : h('button', {class: 'btn sm', text: S.addOpen ? 'CANCEL' : '+ ADD A COLOR', onclick: () => { S.addOpen = !S.addOpen; renderTray(); }}),
     h('button', {class: 'btn sm go', text: 'DONE', onclick: () => selectPart(null)})));
-  if (isShell) el.append(seg([['shell', 'PRINTED TOP SHELL'], ['clear', 'CLEAR COVER (CONCEPT)']], S.cover, setCover));
+  if (isShell) el.append(seg([['shell', 'PRINTED TOP SHELL'], ['clear', 'CLEAR COVER (CONCEPT)'], ['full', 'FULL SHELL']], S.cover, setCover));
   if (glass){
     el.append(h('div', {class: 'ccs'}, Object.keys(TINTS).map(k => {
       const t = TINTS[k], s = h('span', {class: 'big'});
@@ -1765,7 +2171,7 @@ function renderParts(){
   const el = P.parts; el.replaceChildren();
   const tb = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'PRINTED'}), h('th', {text: 'PART GROUP'}), h('th', {text: 'COLOR'}), h('th', {text: 'COPIES'}), h('th', {text: 'SIZE'}), h('th', {text: 'GRAMS'})));
   for (const g of GROUPS){
-    const p = CFG.parts[g], c = R.colors ? R.colors[g] : '', t = geom(p.files[0]);
+    const p = PCFG.parts[g], c = R.colors ? R.colors[g] : '', t = geom(p.files[0]);
     let size = '—', grams = '—';
     if (t){
       const b = C.bounds(t); size = [0, 1, 2].map(k => fmtLen(b.hi[k] - b.lo[k], 0)).join(' × ');
@@ -1880,7 +2286,7 @@ function renderPlateSel(){
   R.plates.forEach((p, i) => s.append(h('option', {value: String(i), text: 'P' + pad2(p.n) + ' · ' + p.m + ' ' + p.c, selected: S.plate === i})));
 }
 function renderAll(){
-  renderMsgs(); renderHeader(); renderTitle(); renderCards(); renderPartChips(); renderTray();
+  renderMsgs(); renderHeader(); renderTitle(); renderCardsSoon(); renderPartChips(); renderTray();
   renderPanel('files', renderFiles); renderPanel('parts', renderParts);
   renderPanel('bed', renderBed); renderPanel('print', renderPrint); renderPanel('out', renderOut);
   renderOutButtons(); renderFoot(); renderPlateSel();
@@ -1974,7 +2380,7 @@ function smoothNormals(pos){   // for the clear cover: one normal per welded cor
 function setTargets(){   // robot colors follow the design; they fade over a few frames
   const cols = R.colors || {};
   for (const g of GROUPS){
-    const hx = own(cols, g) ? hexOf(CFG.parts[g].material, cols[g]) : '#808080', t = C.HEX_RE.test(hx) ? rgb(hx) : [0.5, 0.5, 0.5];
+    const hx = own(cols, g) ? hexOf(PCFG.parts[g].material, cols[g]) : '#808080', t = C.HEX_RE.test(hx) ? rgb(hx) : [0.5, 0.5, 0.5];
     if (!COL[g]) COL[g] = {cur: t.slice(), tgt: t}; else COL[g].tgt = t;
   }
 }
@@ -2042,7 +2448,7 @@ function draw3D(){
     gl.drawArrays(gl.TRIANGLES, 0, o.count);
   }
 }
-const shown = p => !p.when || p.when === S.cover;
+const shown = p => !p.when || p.when === S.cover || (p.when[0] === '!' && p.when.slice(1) !== S.cover);   // '!full': every cover but FULL SHELL
 function drawRobot(){
   const uF = UL.uFlat, uC = UL.uCol;
   gl.depthMask(false); gl.uniform1i(uF, 1);
@@ -2239,7 +2645,7 @@ $('bShuffle').addEventListener('click', shuffle);
 $('bSave').addEventListener('click', saveTheme);
 $('bOpen').addEventListener('click', () => $('themeIn').click());
 $('bPic').addEventListener('click', savePicture);
-$('bReset').addEventListener('click', () => { S.useCustom = false; S.addOpen = false; savePrefs(); recompute(); });
+$('bReset').addEventListener('click', () => { S.useCustom = false; S.addOpen = false; S.fshell = null; savePrefs(); recompute(); });
 $('designName').addEventListener('input', e => {
   const v = e.target.value, good = C.TNAME_RE.test(v); e.target.classList.toggle('badin', !good);
   if (good && S.custom){ S.custom.name = v; savePrefs(); renderFoot(); } });
