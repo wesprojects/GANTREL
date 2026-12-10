@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NIdO3dEUdXEbgtxOxDU1r3sc4Juy3fIcPdU7aqVIsEA='; style-src 'sha256-NvEkjIeYHiTuxtd8pUnyDemsWN5wVRaSH6WU2j6qFGY='; font-src 'none'; img-src 'none'; connect-src 'none'; worker-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GANTREL</title>
+<style>
+:root{--bg:#0e0d0c;--pan:#191816;--pan2:#24221f;--line:#3b372f;--ink:#ece6d8;--mute:#958d7d;
+ --brass:#c9a45c;--volt:#c6f432;--hot:#ff5126;--red:#ff6b5e;--green:#7fdc8a;--amber:#f2b23a;
+ --mono:ui-monospace,'SF Mono','Cascadia Code',Consolas,Menlo,monospace;
+ --disp:Bahnschrift,'DIN Alternate','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif;
+ --cut:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.5 var(--mono);letter-spacing:.02em;
+ overflow:hidden;height:100vh;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+.spacer{flex:1}
+header{flex:0 0 auto;position:relative;display:flex;align-items:center;gap:16px;padding:9px 20px 12px;
+ background:linear-gradient(#211f1b,#151412)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+ background:repeating-linear-gradient(-45deg,var(--brass) 0 7px,#151412 7px 14px);opacity:.75}
+.brand{display:flex;align-items:center;gap:11px}
+.brand svg{width:38px;height:38px;flex:0 0 auto}
+.brand h1{margin:0;font:italic 800 25px/1 var(--disp);letter-spacing:.16em}
+.brand .tag{font-size:9px;letter-spacing:.34em;color:var(--brass);margin-top:3px}
+header .build{color:var(--mute);font-size:9px;letter-spacing:.14em}
+.btn{background:var(--pan2);border:1px solid var(--line);border-radius:2px;padding:7px 13px;letter-spacing:.12em;font-size:10px;white-space:nowrap;text-transform:uppercase}
+.btn:hover{border-color:var(--brass);color:#fff}
+.btn.on{background:var(--brass);border-color:var(--brass);color:#14120d;font-weight:700}
+.btn.go{background:var(--volt);border-color:var(--volt);color:#12140a;font-weight:700}
+.btn.go:hover{background:#dcff62;color:#12140a}
+.btn.ghost{background:transparent;color:var(--mute)}
+.btn.danger:hover{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sm{padding:3px 8px;font-size:9px}
+.btn.big{padding:9px 16px;font-size:11px}
+:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+
+#app{flex:1;min-height:0;display:grid}
+#app.design{grid-template-columns:292px minmax(0,1fr) 388px;grid-template-rows:minmax(0,1fr)}
+#app.shop{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}
+#app.shop .flank,#app.shop .d-only,#app.design .bench,#app.design .s-only{display:none}
+
+.flank{background:var(--pan);display:flex;flex-direction:column;min-height:0;min-width:0}
+#flankS{border-right:1px solid var(--line)}
+#flankA{border-left:1px solid var(--line)}
+.fh{display:flex;align-items:center;gap:11px;padding:13px 14px 11px;border-bottom:1px solid var(--line)}
+.num{flex:0 0 auto;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--volt);color:#12140a;
+ font:italic 800 15px/1 var(--disp);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.ft{font:italic 700 17px/1.1 var(--disp);letter-spacing:.1em}
+.fs{font-size:9.5px;color:var(--mute);letter-spacing:.06em}
+.cards{flex:1;min-height:0;overflow-y:auto;display:grid;gap:8px;padding:12px;align-content:start;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#cardsS{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cardsA{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{display:block;padding:1px;border:0;background:var(--line);clip-path:var(--cut);text-align:left;min-width:0}
+.card .ci{display:flex;flex-direction:column;gap:4px;padding:7px 8px 8px;clip-path:var(--cut);
+ background:linear-gradient(160deg,#3a3731,#24221f 70%)}
+.card:hover{background:var(--brass)}
+.card.on{background:var(--volt)}
+.card.on .ci{background:linear-gradient(160deg,#4a4a35,#2a2b1f 70%)}
+.card .cn{font:600 12.5px/1.15 var(--disp);letter-spacing:.06em;text-transform:uppercase;overflow:hidden;min-height:2.3em;display:flex;align-items:center}
+.card.on .cn{color:var(--volt)}
+.gly{display:block;width:100%;height:auto}
+.gly .f{stroke:rgba(255,255,255,.3);stroke-width:.5}
+
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden;
+ background:repeating-linear-gradient(0deg,rgba(201,164,92,.045) 0 1px,transparent 1px 46px),
+  repeating-linear-gradient(90deg,rgba(201,164,92,.045) 0 1px,transparent 1px 46px),
+  radial-gradient(ellipse 58% 52% at 50% 50%,#5a554b 0%,#2f2c27 42%,#141312 80%)}
+#app.shop .stage{border-bottom:1px solid var(--line)}
+.ghostword{position:absolute;left:0;right:0;top:15%;text-align:center;font:italic 900 clamp(80px,15vw,250px)/1 var(--disp);letter-spacing:.03em;
+ color:transparent;-webkit-text-stroke:1.5px rgba(201,164,92,.17);pointer-events:none;user-select:none;white-space:nowrap}
+#view{position:absolute;inset:0}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+#gl.hot{cursor:pointer}
+.empty{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);max-width:min(560px,80%);text-align:center;color:var(--mute);
+ font-size:11px;letter-spacing:.08em;line-height:1.7;pointer-events:none}
+.ov{position:absolute;z-index:2}
+.ov.tl{left:22px;top:18px;max-width:min(470px,62%)}
+.ov.tr{right:18px;top:18px}
+.ov.bot{left:0;right:0;bottom:0;padding:0 18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.ov.bot>*{pointer-events:auto}
+.kick{font-size:10px;letter-spacing:.3em;color:var(--brass)}
+.tname{font:italic 800 38px/1.02 var(--disp);letter-spacing:.05em;text-transform:uppercase;margin:4px 0 2px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.tname span{display:block}
+.tname .x{color:var(--volt)}
+.dname{display:block;width:100%;margin:5px 0 3px;background:rgba(14,13,12,.55);border:1px solid var(--line);border-left:3px solid var(--volt);
+ padding:5px 10px;font:italic 800 28px/1.1 var(--disp);letter-spacing:.05em;color:var(--ink)}
+.dname.badin{border-color:var(--red)}
+.idea{color:var(--mute);font-size:11px;min-height:16px;max-width:380px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.cams{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.cams .btn{text-align:center;background:rgba(25,24,22,.8)}
+.cams .btn.on{background:var(--brass)}
+.cams .sep{height:1px;background:var(--line);margin:3px 0}
+.tip{position:absolute;z-index:3;pointer-events:none;background:#12110f;border:1px solid var(--brass);padding:4px 9px;font-size:10px;letter-spacing:.08em;white-space:nowrap;transform:translate(14px,14px)}
+.tip b{color:var(--volt);font-weight:400}
+.hintline{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;font-size:10.5px;letter-spacing:.14em;color:var(--ink);text-shadow:0 1px 2px #000}
+.hintline .num{width:22px;height:22px;font-size:13px;text-shadow:none}
+.cover{display:flex;align-items:center;gap:7px;margin-left:14px;color:var(--mute);letter-spacing:.14em;font-size:10px}
+.pchips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:1040px}
+.pchip{display:inline-flex;align-items:center;background:rgba(25,24,22,.86);border:1px solid var(--line);border-radius:2px;padding:4px 9px 4px 7px;font-size:10px;letter-spacing:.05em;white-space:nowrap}
+.pchip:hover{border-color:var(--brass)}
+.pchip.on{border-color:var(--volt);color:var(--volt);background:#20221a}
+.tray{width:min(760px,100%);background:rgba(22,21,19,.96);border:1px solid var(--line);border-top:2px solid var(--brass);padding:11px 16px 12px;
+ background-image:radial-gradient(circle at 7px 9px,var(--brass) 0 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 7px) 9px,var(--brass) 0 1.6px,transparent 2.2px);
+ box-shadow:0 10px 40px rgba(0,0,0,.55)}
+.trh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.trn{font:italic 800 19px/1 var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.trm{color:var(--mute);font-size:9.5px;letter-spacing:.06em;flex:1}
+.ccs{display:flex;flex-wrap:wrap;gap:7px}
+.cc{position:relative}
+.cchip{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid transparent;border-radius:2px;padding:4px 5px 2px;font-size:9.5px;letter-spacing:.05em;min-width:52px}
+.cchip:hover{border-color:var(--brass)}
+.cchip.on{border-color:var(--volt);color:var(--volt)}
+.cchip .big{width:38px;height:30px;border:1px solid rgba(255,255,255,.3);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.cx{position:absolute;right:-3px;top:-5px;width:16px;height:16px;line-height:12px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--pan2);font-size:11px}
+.cx:hover{border-color:var(--red);color:var(--red)}
+.addrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.addrow label.f{flex:0 1 170px}
+.info{margin-top:9px;font-size:10px;line-height:1.55;color:var(--mute);border-left:3px solid var(--brass);padding:2px 0 2px 10px;max-width:700px}
+#toasts{position:fixed;z-index:20;right:16px;top:70px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+#toasts .msg{background-color:#191816;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+
+/* print-files drawer (secondary) */
+.shopbar .tools,.ov.tr .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shopbar .tools{margin-top:8px}
+.bl{font-size:9px;letter-spacing:.14em;color:var(--mute);display:flex;align-items:center;gap:7px}
+.job{background:rgba(14,13,12,.7);border:1px solid var(--line);border-radius:2px;padding:6px 9px;width:150px;font-size:11px}
+.job.badin{border-color:var(--red);color:var(--red)}
+.tools .hint{font-size:9px;letter-spacing:.12em;color:var(--mute)}
+.tools select{background:var(--pan2);border:1px solid var(--line);border-radius:2px;padding:6px 8px;font-size:10px;max-width:200px}
+.tools .v3d.hide{display:none}
+.tools .seg{margin-bottom:0;flex:0 0 auto}
+.tools .seg button{padding:6px 12px;white-space:nowrap}
+.stagefoot{position:absolute;z-index:2;left:18px;right:18px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font-size:9px;letter-spacing:.1em;pointer-events:none}
+.chip{border:1px solid var(--line);border-radius:2px;padding:3px 9px;background:rgba(25,24,22,.9)}
+.chip.ok{border-color:rgba(127,220,138,.5);color:var(--green)}
+.chip.bad{border-color:rgba(255,107,94,.55);color:var(--red)}
+.bench{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--pan)}
+.tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);background:#141311;overflow-x:auto}
+.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;padding:11px 16px 8px;font:600 14px/1 var(--disp);letter-spacing:.14em;color:var(--mute);white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--volt);border-bottom-color:var(--volt)}
+.tabs .tsub{align-self:center;margin-left:auto;padding-left:16px;font-size:9.5px;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
+.bbody{flex:1;min-height:0;overflow:auto;padding:14px 18px 22px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:4px 26px;align-items:start}
+.panel>*{min-width:0}
+.grp{margin-bottom:14px;overflow-x:auto}
+.grp>.t{font-size:9px;letter-spacing:.18em;color:var(--brass);margin-bottom:6px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row>*{flex:1;min-width:0}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:9px;color:var(--mute);letter-spacing:.08em}
+label.f input,label.f select{background:#121110;border:1px solid var(--line);border-radius:2px;padding:6px 8px;font-size:11px;width:100%;color:var(--ink)}
+label.f input[type=color]{padding:1px 2px;height:30px}
+label.f input.badin{border-color:var(--red)}
+label.f .mm{color:var(--mute);font-size:9px}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-bottom:8px;background:rgba(25,24,22,.85)}
+.seg button{flex:1;background:transparent;border:0;padding:7px 9px;font-size:9.5px;letter-spacing:.1em;color:var(--mute);white-space:nowrap}
+.seg button.on{background:var(--brass);color:#14120d;font-weight:700}
+.tgl{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tgl .btn{flex:1;text-align:center}
+.msg{font-size:10px;line-height:1.55;border:1px solid;border-radius:2px;padding:7px 9px;margin-bottom:6px;letter-spacing:.03em;overflow-wrap:anywhere}
+.msg.g{border-color:rgba(127,220,138,.4);color:var(--green);background:rgba(127,220,138,.06)}
+.msg.w{border-color:rgba(242,178,58,.4);color:var(--amber);background:rgba(242,178,58,.06)}
+.msg.e{border-color:rgba(255,107,94,.45);color:var(--red);background:rgba(255,107,94,.07)}
+#msgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:0 26px;margin-bottom:6px}
+.note{font-size:10px;color:var(--mute);line-height:1.5;border:1px dashed var(--line);border-radius:2px;padding:8px 10px;margin-bottom:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid rgba(255,255,255,.3);vertical-align:-2px;margin-right:6px;flex:0 0 auto}
+table.lst{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:auto}
+table.lst th{font-size:9px;letter-spacing:.12em;color:var(--mute);text-align:left;font-weight:400;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.lst td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+table.lst td.n{text-align:right;white-space:nowrap}
+table.lst tr.sel td{background:rgba(198,244,50,.07)}
+table.lst tr.click{cursor:pointer}
+table.lst input,table.lst select{background:#121110;border:1px solid var(--line);border-radius:2px;padding:3px 5px;font-size:10px;width:100%;min-width:0}
+table.lst input[type=number]{width:64px}
+table.lst input[type=checkbox]{width:auto}
+table.lst .row{margin-bottom:0;align-items:center}
+.tok{color:var(--green)}.tbad{color:var(--red)}.twn{color:var(--amber)}.tmu{color:var(--mute)}
+.sub{color:var(--mute);font-size:9px}
+.drop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(14,13,12,.86);
+ border:3px dashed var(--volt);color:var(--volt);font:italic 800 30px var(--disp);letter-spacing:.14em;pointer-events:none}
+
+@media (max-width:1180px){
+ #app.design{grid-template-columns:236px minmax(0,1fr) 260px}
+ #cardsA{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tname{font-size:30px}
+}
+@media (max-width:860px){
+ body{height:auto;min-height:100vh;overflow:auto}
+ header{padding:8px 12px 11px;gap:10px}
+ header .build{display:none}
+ .brand h1{font-size:21px}
+ #app.design,#app.shop{display:flex;flex-direction:column}
+ .stage{order:0;flex:0 0 auto;height:74vh;min-height:500px}
+ #app.shop .stage{height:52vh;min-height:340px}
+ #flankS{order:1;border:0;border-top:1px solid var(--line)}
+ #flankA{order:2;border:0;border-top:1px solid var(--line)}
+ .cards,#cardsS,#cardsA{display:flex;overflow-x:auto;overflow-y:hidden;flex:0 0 auto}
+ .card{flex:0 0 118px}
+ .ov.tl{left:12px;top:10px;max-width:calc(100% - 96px)}
+ .ov.tr{right:8px;top:10px}
+ .tname{font-size:25px}
+ .dname{font-size:21px}
+ .idea{display:none}
+ .acts .btn,.cams .btn{padding:6px 8px;font-size:9px}
+ .cams [data-cam=s],.cams [data-cam=f],.cams [data-cam=t],.cams .sep{display:none}
+ #toasts{top:auto;bottom:12px}
+ .ov.bot{padding:0 8px 8px}
+ .pchips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100%;scrollbar-width:none}
+ .hintline{font-size:9.5px;letter-spacing:.08em}
+ .cover{margin-left:0}
+ .bench{flex:0 0 auto}
+ .bbody{overflow:visible}
+ .panel,#msgs{grid-template-columns:minmax(0,1fr)}
+ .shopbar{max-width:calc(100% - 24px)!important}
+ #app.shop .ov.tr{top:auto;bottom:40px;left:12px;right:12px}
+ .tabs .tsub{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="none" stroke="#c9a45c" stroke-width="5" stroke-dasharray="6.1 6.07"/><circle cx="20" cy="20" r="12.5" fill="#151412" stroke="#c9a45c" stroke-width="1.5"/><path d="M15 12.5 L25 18.5 L16.5 25.5" fill="none" stroke="#c6f432" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16.5" cy="26" r="3.4" fill="#151412" stroke="#c6f432" stroke-width="2"/></svg>
+    <div><h1>GANTREL</h1><div class="tag">ROBOT CUSTOMIZER</div></div>
+  </div>
+  <div class="spacer"></div>
+  <span class="build" id="buildTag"></span>
+  <button class="btn ghost" id="toShop" title="Plates and print settings for the parts of this design">PRINT FILES</button>
+  <button class="btn go hide" id="toDesign">BACK TO THE CUSTOMIZER</button>
+  <input id="fileIn" type="file" accept=".stl,model/stl,application/sla" multiple hidden>
+  <input id="dirIn" type="file" webkitdirectory multiple hidden>
+  <input id="themeIn" type="file" accept=".json,application/json" hidden>
+</header>
+<main id="app" class="design">
+  <aside class="flank" id="flankS">
+    <div class="fh"><span class="num">1</span><div><div class="ft">BODY STYLE</div><div class="fs">Frame, legs and panels in black and gray</div></div></div>
+    <div class="cards" id="cardsS"></div>
+  </aside>
+  <section class="stage" id="stage">
+    <div class="ghostword d-only" aria-hidden="true">GANTREL</div>
+    <div id="view"><canvas id="gl"></canvas><canvas id="top" class="hide"></canvas><div class="empty hide" id="empty"></div></div>
+    <div class="ov tl d-only">
+      <div class="kick" id="kick"></div>
+      <div class="tname" id="tName"><span id="tS"></span><span class="x" id="tA"></span></div>
+      <input id="designName" class="dname hide" maxlength="40" spellcheck="false" title="Name your design" aria-label="Design name">
+      <div class="idea" id="idea"></div>
+      <div class="acts">
+        <button class="btn go" id="bShuffle" title="Try a random combination">SURPRISE ME</button>
+        <button class="btn" id="bSave" title="Save this design as a small file you can keep or share">SAVE DESIGN</button>
+        <button class="btn" id="bOpen" title="Open a design file saved earlier">OPEN DESIGN</button>
+        <button class="btn" id="bPic" title="Save a picture of the robot as it looks now">SAVE PICTURE</button>
+        <button class="btn hide" id="bReset" title="Drop your own part colors and go back to the ready-made styles">BACK TO PRESETS</button>
+      </div>
+    </div>
+    <div class="ov tr d-only"><div class="cams" id="camBox">
+      <button class="btn" data-cam="q">3/4 VIEW</button>
+      <button class="btn" data-cam="s">SIDE</button>
+      <button class="btn" data-cam="f">FRONT</button>
+      <button class="btn" data-cam="t">TOP</button>
+      <div class="sep"></div>
+      <button class="btn" id="bSpin" title="Turn the robot slowly">SPIN</button>
+      <button class="btn" id="bExplode" title="Pull the parts apart to see each one">TAKE APART</button>
+    </div></div>
+    <div class="ov tl s-only shopbar">
+      <div class="kick">PRINT FILES FOR THIS DESIGN</div>
+      <div class="tools">
+        <label class="bl">BUILD NO. <input class="job" id="buildNo" title="Build number YYYY-MM-DD.N" spellcheck="false" maxlength="16"></label>
+        <button class="btn go big" id="btnZip">DOWNLOAD ZIP</button>
+        <button class="btn big" id="btnPlate">ONE PLATE</button>
+        <span class="hint" id="outHint"></span>
+      </div>
+    </div>
+    <div class="ov tr s-only"><div class="tools">
+      <div class="seg" id="viewSeg"><button data-v="3d" class="on">3D</button><button data-v="top">TOP VIEW</button></div>
+      <select id="plateSel"></select>
+      <button class="btn v3d" id="vIso">ISO</button>
+      <button class="btn v3d" id="vTop">TOP</button>
+      <button class="btn v3d" id="vFront">FRONT</button>
+      <span class="hint v3d">DRAG TO SPIN &middot; SCROLL TO ZOOM</span>
+    </div></div>
+    <div class="tip hide" id="tip"></div>
+    <div class="ov bot d-only">
+      <div class="tray hide" id="tray"></div>
+      <div class="hintline"><span class="num">3</span><span>TAP ANY PART OF THE ROBOT TO GIVE IT ITS OWN COLOR</span>
+        <span class="cover">TOP COVER <span class="seg" id="coverSeg"><button data-c="shell">PRINTED</button><button data-c="clear">CLEAR</button></span></span></div>
+      <div class="pchips" id="pchips"></div>
+    </div>
+    <div class="stagefoot s-only" id="foot"></div>
+  </section>
+  <aside class="flank" id="flankA">
+    <div class="fh"><span class="num">2</span><div><div class="ft">ACCENT COLORS</div><div class="fs">Wheels, top deck, top shell and small parts</div></div></div>
+    <div class="cards" id="cardsA"></div>
+  </aside>
+  <section class="bench" id="bench">
+    <div class="tabs" id="tabs"></div>
+    <div class="bbody"><div id="msgs"></div><div id="panels"></div></div>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<div class="drop hide" id="drop">DROP IT HERE</div>
+<script>
+'use strict';
+/* frame guard: a meta CSP cannot set frame-ancestors, so refuse to run (and hide) when framed */
+if (window.top !== window.self){
+  document.documentElement.hidden = true;
+  document.body.replaceChildren();
+  throw new Error('GANTREL does not run inside a frame');
+}
+/* ============================================================
+   GANTREL  -  robot customizer
+   Design the look of the Gantrel wheeled biped: pick a body style and
+   accent colors, tap any part to recolor it, choose the top cover, save
+   or share the design. The robot on screen is an original stylized model
+   built from simple shapes in code (ROBOT block); it is not part geometry.
+   Secondary: PRINT FILES turns the design into one-color-per-plate 3MF
+   files plus PRINT_SETTINGS.md from STL files the user loads (browser
+   port of theme_tool.py; CORE block, unchanged from THEMEMAKER).
+   Nothing leaves the browser: the page makes no network requests (no web
+   fonts, system fonts only). Single file. No external code.
+   ============================================================ */
+const APP_BUILD = "2026-12-09.1";
+
+/* CORE-BEGIN  (pure functions, no DOM; also run headless by the tests) */
+const CORE = (() => {
+/*CFG-BEGIN*/const CFG = {"filament":{"PETG-CF":{"colors":{"black":"#262628","gray":"#808084"},"density_g_cm3":1.23,"spool_g":null},"ABS":{"colors":{"black":"#191919","white":"#EBEBEB","gray":"#8E9089","blue":"#0A4EAF","yellow":"#F4D21F","green":"#2E9E44","red":"#C8102E","orange":"#F5821F"},"density_g_cm3":1.04,"spool_g":250}},"parts":{"side":{"material":"PETG-CF","label":"Side panels L/R","files":["SidePanel_qty1_L_print.stl","SidePanel_qty1_R_print.stl"],"settings":"0.2 mm layers, 4 walls, 100% infill, no supports"},"bottom":{"material":"PETG-CF","label":"Bottom panel","files":["BottomPanel_qty1_center_print.stl"],"settings":"0.2 mm layers, 4 walls, 5 top/5 bottom, 100% infill, no supports"},"base":{"material":"PETG-CF","label":"BodyBase","files":["BodyBase_qty1_center_print.stl"],"settings":"0.15-0.2 mm layers, 4 walls, 100% infill, no supports"},"motor":{"material":"PETG-CF","label":"MotorBase","files":["MotorBase_qty1_center_print.stl"],"settings":"0.15-0.2 mm layers, 4 walls, 100% infill, no supports"},"rod":{"material":"PETG-CF","label":"Rods L/R","files":["Rod_L_x1_print.stl","Rod_R_x1_print.stl"],"settings":"0.15-0.2 mm layers, 5 walls, 100% infill, hole/XY compensation 0, no supports"},"thigh":{"material":"PETG-CF","label":"Thighs L/R","files":["Thigh_L x1.stl","Thigh_R x1.stl"],"settings":"4 walls, 5 top/5 bottom, 50% infill, supports usually none (check preview)"},"tcov":{"material":"PETG-CF","label":"Thigh covers L/R","files":["Thigh_Cover_L x1_repaired.stl","Thigh_Cover_R x1_repaired.stl"],"settings":"4 walls, 5 top/5 bottom, 40% infill, tree supports"},"ccov":{"material":"PETG-CF","label":"Column covers x2","files":["ColumnCover x2.stl","ColumnCover x2.stl"],"settings":"3 walls, 4 top/bottom, 30% infill, no supports"},"calf":{"material":"PETG-CF","label":"Calves v2 L/R","files":["Calf_L_v2_2026-12-05.2.stl","Calf_R_v2_2026-12-05.2.stl"],"settings":"0.2 mm layers, 5 walls, 5 top/5 bottom, 60% gyroid, tree supports from the build plate only; block supports in the encoder area"},"hub":{"material":"ABS","label":"Hubs (KH866) with support tube","files":["Hub_Pololu3408_KH866_2026-12-08.1.stl#hub","Hub_Pololu3408_KH866_2026-12-08.1.stl#hub"],"one_per_plate":true,"settings":"0.16 mm layers, 4 walls, 5 top/5 bottom, 50% gyroid, no slicer supports (the support tube is part of the model), 5 mm brim, enclosure closed; check one empty layer between tube and flange"},"ring":{"material":"ABS","label":"Hub clamp rings","files":["Hub_Pololu3408_KH866_2026-12-08.1.stl#ring","Hub_Pololu3408_KH866_2026-12-08.1.stl#ring"],"settings":"0.16 mm layers, 4 walls, 50% gyroid, no supports, enclosure closed"},"deck":{"material":"ABS","label":"DeckPlate","files":["DeckPlate_2026-12-05.8_ACCEPTED.stl"],"settings":"0.2 mm layers, 4 walls, 5 top/5 bottom, 100% infill, tree supports only under the tray and rib bottoms; print the pilot coupon in ABS first"},"fuse":{"material":"ABS","label":"FuseClip","files":["FuseClip_2026-12-06.2_ACCEPTED.stl"],"settings":"0.2 mm layers, 4 walls, 100% infill, no supports"},"shell":{"material":"ABS","label":"TopShellRaised","files":["TopShellRaised_2026-12-06.1.stl"],"settings":"0.2 mm layers, 4 walls, 5 top/5 bottom, 100% infill, no supports"},"mag":{"material":"ABS","label":"Magnet holders x2","files":["magnet_holder_6x2.5mm.stl","magnet_holder_6x2.5mm.stl"],"settings":"fine layers (0.12 mm), 3 walls, 100% infill, no supports"}},"structural":{"carbon_core":{"name":"Carbon Core","idea":"dark core, light outer shells: depth from the inside out","colors":{"side":"gray","tcov":"gray","ccov":"gray","calf":"gray","base":"black","bottom":"black","motor":"black","thigh":"black","rod":"black"}},"graphite":{"name":"Graphite","idea":"Carbon Core reversed: dark shells over a light core","colors":{"side":"black","tcov":"black","ccov":"black","calf":"black","base":"gray","bottom":"gray","motor":"gray","thigh":"gray","rod":"gray"}},"stealth":{"name":"Stealth","idea":"all black","colors":{"side":"black","tcov":"black","ccov":"black","calf":"black","base":"black","bottom":"black","motor":"black","thigh":"black","rod":"black"}},"ghost":{"name":"Ghost","idea":"all gray","colors":{"side":"gray","tcov":"gray","ccov":"gray","calf":"gray","base":"gray","bottom":"gray","motor":"gray","thigh":"gray","rod":"gray"}},"tuxedo":{"name":"Tuxedo","idea":"black body, gray legs","colors":{"side":"black","base":"black","bottom":"black","motor":"black","tcov":"gray","ccov":"gray","calf":"gray","thigh":"gray","rod":"gray"}},"tuxedo_reverse":{"name":"Tuxedo Reverse","idea":"gray body, black legs","colors":{"side":"gray","base":"gray","bottom":"gray","motor":"gray","tcov":"black","ccov":"black","calf":"black","thigh":"black","rod":"black"}},"pinstripe":{"name":"Pinstripe","idea":"all black with gray rods and column covers as thin highlights","colors":{"side":"black","tcov":"black","ccov":"gray","calf":"black","base":"black","bottom":"black","motor":"black","thigh":"black","rod":"gray"}},"steel_frame":{"name":"Steel Frame","idea":"all gray with black rods and column covers as thin outlines","colors":{"side":"gray","tcov":"gray","ccov":"black","calf":"gray","base":"gray","bottom":"gray","motor":"gray","thigh":"gray","rod":"black"}},"boots":{"name":"Boots","idea":"gray robot, black lower legs (calves and rods) grounding it","colors":{"side":"gray","tcov":"gray","ccov":"gray","calf":"black","base":"gray","bottom":"gray","motor":"gray","thigh":"gray","rod":"black"}},"racing_stripe":{"name":"Racing Stripe","idea":"black legs and side panels, gray front block and thigh covers as a stripe","colors":{"side":"black","tcov":"gray","ccov":"black","calf":"black","base":"gray","bottom":"black","motor":"black","thigh":"black","rod":"black"}}},"accent":{"pit_crew":{"name":"Pit Crew","colors":{"hub":"blue","ring":"orange","deck":"green","fuse":"red","shell":"yellow","mag":"white"}},"fire_truck":{"name":"Fire Truck","colors":{"hub":"red","ring":"yellow","deck":"white","fuse":"orange","shell":"red","mag":"yellow"}},"arctic":{"name":"Arctic","colors":{"hub":"white","ring":"blue","deck":"gray","fuse":"blue","shell":"white","mag":"gray"}},"jungle":{"name":"Jungle","colors":{"hub":"green","ring":"yellow","deck":"orange","fuse":"white","shell":"green","mag":"orange"}},"sunset":{"name":"Sunset","colors":{"hub":"orange","ring":"red","deck":"yellow","fuse":"red","shell":"orange","mag":"yellow"}},"ice":{"name":"Ice","colors":{"hub":"white","ring":"gray","deck":"white","fuse":"gray","shell":"gray","mag":"white"}},"retro_arcade":{"name":"Retro Arcade","colors":{"hub":"yellow","ring":"blue","deck":"red","fuse":"green","shell":"blue","mag":"red"}},"stealth_red":{"name":"Stealth Red","colors":{"hub":"black","ring":"red","deck":"black","fuse":"black","shell":"black","mag":"red"}},"ocean":{"name":"Ocean","colors":{"hub":"blue","ring":"white","deck":"blue","fuse":"green","shell":"white","mag":"green"}},"night_ops":{"name":"Night Ops","colors":{"hub":"black","ring":"black","deck":"black","fuse":"black","shell":"black","mag":"black"}},"stealth_ember":{"name":"Stealth Ember","colors":{"hub":"black","ring":"orange","deck":"black","fuse":"black","shell":"black","mag":"orange"}},"stealth_ghost":{"name":"Stealth Ghost","colors":{"hub":"black","ring":"gray","deck":"gray","fuse":"black","shell":"black","mag":"gray"}},"stealth_green":{"name":"Stealth Green","colors":{"hub":"black","ring":"green","deck":"black","fuse":"black","shell":"black","mag":"green"}},"stealth_blue":{"name":"Stealth Blue","colors":{"hub":"black","ring":"blue","deck":"black","fuse":"black","shell":"black","mag":"blue"}},"gray_red":{"name":"Gray Red","colors":{"hub":"gray","ring":"red","deck":"gray","fuse":"gray","shell":"red","mag":"red"}}},"print_profiles":{"ABS":{"profile":"Generic ABS","nozzle_c":260,"bed_c":100,"chamber":"enclosure closed, no door opening during the print","part_fan":"0-20 %","max_speed_mm_s":100,"notes":"SUNLU ABS 2.0: 260-280 C at 50-100 mm/s, bed 80-100 C. Shrinks 0.4-0.8 %."},"PETG-CF":{"profile":"Generic PETG-CF (or Generic PETG with the values below)","nozzle_c":245,"bed_c":65,"chamber":"open or closed","part_fan":"30-50 %","max_speed_mm_s":100,"notes":"SUNLU PETG-CF: 240-250 C, bed 50-70 C, up to 150 mm/s. Hardened-steel 0.4 mm (or larger) nozzle required."}}};/*CFG-END*/
+
+const LIMITS = {
+  fileBytes: 100 * 1048576,   // per STL
+  totalBytes: 400 * 1048576,  // all STLs together
+  asciiBytes: 50 * 1048576,   // per ASCII STL
+  fileTris: 2000000,          // per STL
+  totalTris: 2000000,         // all loaded STLs together
+  exportTris: 3000000,        // all plates together, after copies
+  hubShells: 64,              // connected shells in the hub file
+  files: 200,                 // files per session
+  coord: 1e5,                 // |coordinate| in mm
+  lineLen: 4096,              // ASCII STL line length
+  themeBytes: 32768,          // theme JSON
+  nameLen: 40,
+  colorName: 20,
+  colorsPerMaterial: 16,
+  maxCopies: 20
+};
+const enc = new TextEncoder();
+
+/* ---------- STL ---------- */
+function parseSTL(buf){
+  if (!(buf instanceof ArrayBuffer)) throw new Error('not a file buffer');
+  const size = buf.byteLength;
+  if (size > LIMITS.fileBytes) throw new Error('larger than ' + LIMITS.fileBytes / 1048576 + ' MB');
+  if (size >= 84){
+    const dv = new DataView(buf), n = dv.getUint32(80, true);
+    if (84 + 50 * n === size){
+      if (n === 0) throw new Error('binary STL with no triangles');
+      if (n > LIMITS.fileTris) throw new Error(n + ' triangles, over the ' + LIMITS.fileTris + ' limit');
+      const t = new Float64Array(n * 9);
+      for (let i = 0; i < n; i++){
+        const o = 84 + 50 * i + 12;
+        for (let k = 0; k < 9; k++){
+          const v = dv.getFloat32(o + 4 * k, true);
+          if (!Number.isFinite(v) || Math.abs(v) > LIMITS.coord)
+            throw new Error('triangle ' + (i + 1) + ' has a NaN, infinite or out-of-range coordinate');
+          t[i * 9 + k] = v;
+        }
+      }
+      return {tri: t, n, format: 'binary'};
+    }
+  }
+  return parseAsciiSTL(new Uint8Array(buf));
+}
+
+const NUM_RE = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d{1,3})?$/;
+function num(tok, coord){
+  if (tok === undefined || tok.length > 40 || !NUM_RE.test(tok)) return NaN;
+  const v = Number(tok);
+  if (!Number.isFinite(v) || (coord && Math.abs(v) > LIMITS.coord)) return NaN;
+  return v;
+}
+function parseAsciiSTL(u8){
+  const bad = m => { throw new Error('not a valid STL: ' + m); };
+  let i0 = 0;
+  while (i0 < u8.length && i0 < 1024 && (u8[i0] === 32 || u8[i0] === 9 || u8[i0] === 10 || u8[i0] === 13)) i0++;
+  let sig = '';
+  for (let i = i0; i < i0 + 5 && i < u8.length; i++) sig += String.fromCharCode(u8[i]);
+  if (sig.toLowerCase() !== 'solid') bad('binary size does not match its triangle count and it is not ASCII STL');
+  if (u8.length > LIMITS.asciiBytes) bad('ASCII STL larger than ' + LIMITS.asciiBytes / 1048576 + ' MB');
+  // one byte scan: NUL bytes and line breaks (CRLF, LF or a lone CR each count once)
+  const maxLines = 7 * LIMITS.fileTris + 1024;
+  let breaks = 0;
+  for (let i = 0; i < u8.length; i++){
+    const b = u8[i];
+    if (b === 0) bad('ASCII STL with NUL bytes');
+    if (b === 10 || (b === 13 && u8[i + 1] !== 10)) breaks++;
+  }
+  if (breaks + 1 > maxLines) bad('ASCII STL with more than ' + maxLines + ' lines');
+  const text = new TextDecoder('utf-8').decode(u8), L = text.length;
+  const out = []; let st = 0, vc = 0, n = 0;
+  // walk the lines with indexOf; nextLF / nextCR are cached so the search stays linear
+  let pos = 0, li = -1, nextLF = -2, nextCR = -2;
+  while (pos <= L){
+    li++;
+    if (nextLF !== -1 && nextLF < pos) nextLF = text.indexOf('\n', pos);
+    if (nextCR !== -1 && nextCR < pos) nextCR = text.indexOf('\r', pos);
+    let end = L, next = L + 1;
+    if (nextCR !== -1 && (nextLF === -1 || nextCR < nextLF)){ end = nextCR; next = text.charCodeAt(nextCR + 1) === 10 ? nextCR + 2 : nextCR + 1; }
+    else if (nextLF !== -1){ end = nextLF; next = nextLF + 1; }
+    if (end - pos > LIMITS.lineLen) bad('line ' + (li + 1) + ' is too long');
+    const s = text.slice(pos, end).trim(); pos = next; if (!s) continue;
+    const tk = s.split(/\s+/), kw = tk[0].toLowerCase(), at = ' at line ' + (li + 1);
+    if (st === 0){ if (kw === 'solid') st = 1; else bad('expected "solid"' + at); }
+    else if (st === 1){
+      if (kw === 'endsolid') st = 0;
+      else if (kw === 'facet' && (tk[1] || '').toLowerCase() === 'normal' && tk.length === 5){
+        for (let k = 2; k < 5; k++) if (Number.isNaN(num(tk[k], false))) bad('bad normal' + at);
+        st = 2;
+      } else bad('expected "facet normal" or "endsolid"' + at);
+    }
+    else if (st === 2){ if (kw === 'outer' && (tk[1] || '').toLowerCase() === 'loop' && tk.length === 2){ st = 3; vc = 0; } else bad('expected "outer loop"' + at); }
+    else if (st === 3){
+      if (kw === 'vertex' && tk.length === 4){
+        if (vc === 3) bad('more than 3 vertices in a facet' + at);
+        for (let k = 1; k < 4; k++){ const v = num(tk[k], true); if (Number.isNaN(v)) bad('NaN, infinite, out-of-range or malformed coordinate' + at); out.push(v); }
+        vc++;
+      } else if (kw === 'endloop' && tk.length === 1){ if (vc !== 3) bad('facet without 3 vertices' + at); st = 4; }
+      else bad('expected "vertex" or "endloop"' + at);
+    }
+    else if (st === 4){
+      if (kw === 'endfacet' && tk.length === 1){ st = 1; if (++n > LIMITS.fileTris) bad('over ' + LIMITS.fileTris + ' triangles'); }
+      else bad('expected "endfacet"' + at);
+    }
+  }
+  if (st >= 2) bad('file ends inside a facet');
+  if (n === 0) bad('no triangles');
+  return {tri: Float64Array.from(out), n, format: 'ascii'};
+}
+
+function bounds(t){
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < t.length; i += 3) for (let k = 0; k < 3; k++){
+    const v = t[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v;
+  }
+  return {lo, hi};
+}
+function volumeMM3(t){
+  let s = 0;
+  for (let i = 0; i < t.length; i += 9){
+    const ax = t[i], ay = t[i+1], az = t[i+2], bx = t[i+3], by = t[i+4], bz = t[i+5], cx = t[i+6], cy = t[i+7], cz = t[i+8];
+    s += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+  }
+  return s / 6;
+}
+function vkey(t, j){ return Math.round(t[j] * 1e5) + ',' + Math.round(t[j+1] * 1e5) + ',' + Math.round(t[j+2] * 1e5); }
+
+/* connected shells (triangles sharing a vertex, vertices welded at 1e-5 mm) */
+function splitShells(t){
+  const n = t.length / 9, map = new Map(), vid = new Int32Array(n * 3); let nv = 0;
+  for (let i = 0; i < n * 3; i++){
+    const k = vkey(t, i * 3); let id = map.get(k);
+    if (id === undefined){ id = nv++; map.set(k, id); }
+    vid[i] = id;
+  }
+  const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+  const find = a => { while (par[a] !== a){ par[a] = par[par[a]]; a = par[a]; } return a; };
+  const uni = (a, b) => { a = find(a); b = find(b); if (a !== b) par[b] = a; };
+  for (let f = 0; f < n; f++){ uni(vid[3*f], vid[3*f+1]); uni(vid[3*f+1], vid[3*f+2]); }
+  const sh = new Map();
+  for (let f = 0; f < n; f++){ const r = find(vid[3*f]); let a = sh.get(r); if (!a){ a = []; sh.set(r, a); } a.push(f); }
+  return [...sh.values()];
+}
+function pick(t, faces){
+  const o = new Float64Array(faces.length * 9);
+  faces.forEach((f, i) => { for (let k = 0; k < 9; k++) o[i * 9 + k] = t[f * 9 + k]; });
+  return o;
+}
+/* hub STL = hub + support tube (concentric, stay together) and the clamp ring (separate) */
+function splitHub(t){
+  const shells = splitShells(t), groups = [];
+  if (shells.length > LIMITS.hubShells)
+    throw new Error('hub file has ' + shells.length + ' separate shells (limit ' + LIMITS.hubShells + '); expected the hub, its support tube and the clamp ring');
+  // groups bucketed by x rounded to 5 mm; a shell joins the first-made group whose key is within 5 mm (as a linear scan would)
+  const buckets = new Map();
+  for (const s of shells){
+    let cx = 0; for (const f of s) cx += t[f*9] + t[f*9+3] + t[f*9+6];
+    cx /= s.length * 3;
+    const b = Math.floor(cx / 5); let g = null;
+    for (let d = -1; d <= 1; d++){
+      const list = buckets.get(b + d); if (!list) continue;
+      for (const x of list) if (Math.abs(x.key - cx) < 5 && (!g || x.order < g.order)){ g = x; break; }
+    }
+    if (g){ for (let i = 0; i < s.length; i++) g.faces.push(s[i]); }
+    else {
+      g = {key: cx, faces: s.slice(), order: groups.length}; groups.push(g);
+      const list = buckets.get(b); if (list) list.push(g); else buckets.set(b, [g]);
+    }
+  }
+  groups.sort((a, b) => b.faces.length - a.faces.length);
+  if (groups.length !== 2) throw new Error('expected hub+tube and clamp ring, found ' + shells.length + ' shells in ' + groups.length + ' groups');
+  return {hub: pick(t, groups[0].faces), ring: pick(t, groups[1].faces), shells: shells.length};
+}
+
+/* ---------- file name matching ---------- */
+const BUILD_RE = /[ _-]?\d{4}-\d{2}-\d{2}\.\d+/g;
+const STATUS_RE = /[ _-]?(accepted|failed|superseded)(?=$|[ _.-])/gi;
+function fileInfo(name){
+  let base = String(name).split(/[\\/]/).pop().replace(/\.stl$/i, '');
+  const norm = base.toLowerCase().replace(/[\s_-]+/g, '');
+  const builds = base.match(/\d{4}-\d{2}-\d{2}\.\d+/g) || [];
+  const sm = base.match(/(?:^|[ _-])(accepted|failed|superseded)(?=$|[ _.-])/i);
+  const stem = base.replace(BUILD_RE, '').replace(STATUS_RE, '').toLowerCase().replace(/[\s_-]+/g, '');
+  return {base, norm, stem, build: builds.length ? builds[builds.length - 1] : '', status: sm ? sm[1].toUpperCase() : ''};
+}
+function buildCmp(a, b){   // YYYY-MM-DD.N, numeric on N
+  if (a === b) return 0; if (!a) return -1; if (!b) return 1;
+  const [da, na] = a.split('.'), [db, nb] = b.split('.');
+  return da < db ? -1 : da > db ? 1 : (+na) - (+nb);
+}
+/* one slot per distinct source file in themes.json */
+function slots(cfg){
+  const m = new Map();
+  for (const [g, p] of Object.entries(cfg.parts)) for (const spec of p.files){
+    const base = spec.split('#')[0].split('/').pop();
+    if (!m.has(base)) m.set(base, {base, groups: [], subs: new Set(), info: fileInfo(base)});
+    const s = m.get(base); if (!s.groups.includes(g)) s.groups.push(g);
+    if (spec.includes('#')) s.subs.add(spec.split('#')[1]);
+  }
+  return [...m.values()];
+}
+/* files: [{name, usable, lock}] where lock = slot base fixed by the user (or ''=forced unassigned).
+   returns per file {slot, hint} */
+function matchFiles(files, sl){
+  const res = files.map(() => ({slot: null, hint: ''}));
+  const taken = new Set();
+  files.forEach((f, i) => { if (f.lock !== undefined){ res[i].slot = f.lock || null; if (f.lock) taken.add(f.lock); } });
+  const cand = new Map();
+  files.forEach((f, i) => {
+    if (f.lock !== undefined || !f.usable) return;
+    const fi = fileInfo(f.name);
+    let s = sl.find(x => x.info.norm === fi.norm), score = 3;
+    if (!s){
+      const st = sl.filter(x => fi.stem && x.info.stem === fi.stem);
+      if (!st.length){ res[i].hint = 'no part group uses this file name'; return; }
+      if (fi.status === 'FAILED' || fi.status === 'SUPERSEDED'){
+        res[i].hint = 'looks like ' + st[0].base + ' but is marked ' + fi.status + '; assign it by hand to use it'; return;
+      }
+      s = st[0]; score = fi.status === 'ACCEPTED' ? 2 : 1;
+      res[i].hint = 'build ' + (fi.build || 'none') + ' stands in for ' + s.base;
+    }
+    if (taken.has(s.base)){ res[i].hint = s.base + ' is already assigned by hand'; return; }
+    const c = cand.get(s.base) || []; c.push({i, score, build: fi.build}); cand.set(s.base, c);
+  });
+  for (const [base, c] of cand){
+    c.sort((a, b) => b.score - a.score || buildCmp(b.build, a.build));
+    res[c[0].i].slot = base;
+    for (const o of c.slice(1)) res[o.i].hint = 'another file matched ' + base + ' first';
+  }
+  return res;
+}
+
+/* ---------- themes ---------- */
+const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+const CNAME_RE = /^[a-z0-9][a-z0-9-]{0,19}$/;
+const TNAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.,'()+-]{0,39}$/;
+const own = (o, k) => o !== null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
+const RESERVED = new Set(['constructor', 'prototype', '__proto__']);   // the only Object.prototype-ish names CNAME_RE could let through or that matter
+const colorNameOK = c => typeof c === 'string' && CNAME_RE.test(c) && !RESERVED.has(c);
+function palette(cfg, extra){
+  const out = Object.create(null);
+  for (const m of Object.keys(cfg.filament)){
+    out[m] = Object.assign(Object.create(null), cfg.filament[m].colors);
+    if (extra && own(extra, m)) for (const [c, h] of Object.entries(extra[m])) if (!own(out[m], c)) out[m][c] = h;
+  }
+  return out;
+}
+function themeColors(cfg, sk, ak){
+  if (!own(cfg.structural, sk) || !own(cfg.accent, ak)) throw new Error('unknown theme');
+  const s = cfg.structural[sk].colors, a = cfg.accent[ak].colors, out = {};
+  for (const [g, p] of Object.entries(cfg.parts)){
+    const src = p.material === 'PETG-CF' ? s : a;
+    if (!own(src, g)) throw new Error('theme does not color part group ' + g);
+    out[g] = src[g];
+  }
+  checkColors(cfg, out, palette(cfg));
+  return out;
+}
+function checkColors(cfg, colors, pal){
+  for (const [g, p] of Object.entries(cfg.parts)){
+    if (!own(colors, g)) throw new Error('theme does not color part group ' + g);
+    if (!own(pal[p.material], colors[g])) throw new Error(colors[g] + ' is not a ' + p.material + ' color');
+  }
+}
+/* hostile-input safe: only allowlisted keys are copied, everything length-capped and pattern-checked */
+function validateTheme(text, cfg){
+  if (typeof text !== 'string') throw new Error('theme file is not text');
+  if (text.length > LIMITS.themeBytes) throw new Error('theme file is larger than ' + LIMITS.themeBytes / 1024 + ' KB');
+  let o; try { o = JSON.parse(text); } catch (e){ throw new Error('theme file is not valid JSON'); }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('theme file must be a JSON object');
+  for (const k of Object.keys(o)) if (!['format', 'version', 'name', 'colors', 'palette'].includes(k)) throw new Error('unknown key in theme file');
+  if (o.format !== 'THEMEMAKER theme' || o.version !== 1) throw new Error('not a THEMEMAKER theme (format/version)');
+  if (typeof o.name !== 'string' || !TNAME_RE.test(o.name)) throw new Error('theme name must be 1-40 letters, digits, spaces or _ . , \' ( ) + -');
+  const pal = Object.create(null);
+  if (o.palette !== undefined){
+    if (!o.palette || typeof o.palette !== 'object' || Array.isArray(o.palette)) throw new Error('palette must be an object');
+    for (const m of Object.keys(o.palette)){
+      if (!own(cfg.filament, m)) throw new Error('unknown material in palette');
+      const src = o.palette[m];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) throw new Error('palette entry must be an object');
+      const ks = Object.keys(src);
+      if (ks.length > LIMITS.colorsPerMaterial) throw new Error('too many custom colors for ' + m);
+      pal[m] = Object.create(null);
+      for (const c of ks){
+        if (!CNAME_RE.test(c)) throw new Error('color names must be 1-20 lowercase letters, digits or -');
+        if (RESERVED.has(c)) throw new Error(c + ' is a reserved name and cannot be a color name');
+        const hx = src[c];
+        if (typeof hx !== 'string' || !HEX_RE.test(hx)) throw new Error('colors must be #RRGGBB');
+        if (own(cfg.filament[m].colors, c) && cfg.filament[m].colors[c].toUpperCase() !== hx.toUpperCase())
+          throw new Error(c + ' is a built-in ' + m + ' color with a different value');
+        if (!own(cfg.filament[m].colors, c)) pal[m][c] = hx.toUpperCase();
+      }
+    }
+  }
+  if (!o.colors || typeof o.colors !== 'object' || Array.isArray(o.colors)) throw new Error('colors must be an object');
+  for (const g of Object.keys(o.colors)) if (!own(cfg.parts, g)) throw new Error('unknown part group in colors');
+  const colors = {}, full = palette(cfg, pal);
+  for (const g of Object.keys(cfg.parts)){
+    const c = own(o.colors, g) ? o.colors[g] : undefined;
+    if (!colorNameOK(c)) throw new Error('missing or bad color for part group ' + g);
+    colors[g] = c;
+  }
+  checkColors(cfg, colors, full);
+  return {name: o.name, colors, palette: pal};
+}
+function themeToJSON(t){
+  return JSON.stringify({format: 'THEMEMAKER theme', version: 1, name: t.name, colors: t.colors, palette: t.palette}, null, 2);
+}
+
+/* ---------- plates ---------- */
+function itemSpecs(p, copies){
+  const n = copies === undefined ? p.files.length : copies, out = [];
+  for (let k = 0; k < n; k++) out.push(p.files[k % p.files.length]);
+  return out;
+}
+function rotZ90(t){ const o = new Float64Array(t.length); for (let i = 0; i < t.length; i += 3){ o[i] = -t[i+1]; o[i+1] = t[i]; o[i+2] = t[i+2]; } return o; }
+/* shelf packing, tallest first, block centered in the area (as theme_tool.pack_plates).
+   A = {w, h, cx, cy, gap}. A part only fits turned 90 degrees is turned (theme_tool stops instead). */
+function packPlates(items, A){
+  const norm = [];
+  for (const it of items){
+    let t = it.tri, b = bounds(t), w = b.hi[0] - b.lo[0], h = b.hi[1] - b.lo[1], rot = false;
+    if (w > A.w || h > A.h){
+      if (h <= A.w && w <= A.h){ t = rotZ90(t); b = bounds(t); w = b.hi[0] - b.lo[0]; h = b.hi[1] - b.lo[1]; rot = true; }
+      else throw new Error(it.label + ' (' + w.toFixed(0) + ' x ' + h.toFixed(0) + ' mm) does not fit the ' + A.w.toFixed(0) + ' x ' + A.h.toFixed(0) + ' mm area');
+    }
+    const c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2];
+    norm.push({it, t, c, lo: b.lo, hi: b.hi, w, h, rot});
+  }
+  norm.sort((a, b) => b.h - a.h);
+  const plates = []; let cur = [], x = 0, y = 0, rowh = 0;
+  for (const e of norm){
+    if (x + e.w > A.w){ x = 0; y = y + rowh + A.gap; rowh = 0; }
+    if (y + e.h > A.h){ plates.push(cur); cur = []; x = 0; y = 0; rowh = 0; }
+    cur.push({e, px: x + e.w / 2, py: y + e.h / 2}); x += e.w + A.gap; rowh = Math.max(rowh, e.h);
+  }
+  if (cur.length) plates.push(cur);
+  return plates.map(pl => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const {e, px, py} of pl){
+      x0 = Math.min(x0, px + (e.lo[0] - e.c[0])); x1 = Math.max(x1, px + (e.hi[0] - e.c[0]));
+      y0 = Math.min(y0, py + (e.lo[1] - e.c[1])); y1 = Math.max(y1, py + (e.hi[1] - e.c[1]));
+    }
+    const dx = A.cx - (x0 + x1) / 2, dy = A.cy - (y0 + y1) / 2;
+    return pl.map(({e, px, py}) => {
+      const t = e.t, o = new Float64Array(t.length), ox = px + dx, oy = py + dy;
+      for (let i = 0; i < t.length; i += 3){ o[i] = (t[i] - e.c[0]) + ox; o[i+1] = (t[i+1] - e.c[1]) + oy; o[i+2] = (t[i+2] - e.lo[2]) + 0; }
+      return {label: e.it.label, g: e.it.g, tri: o, rotated: e.rot};
+    });
+  });
+}
+/* one copy of an L/R group: name the side it is ("Rods L/R" from Rod_L_x1_print.stl -> "Rods L") */
+function singleLabel(base, spec){
+  if (!/\bL\/R\b/.test(base)) return base;
+  const f = String(spec).split('#')[0].split('/').pop().replace(/\.stl$/i, '');
+  const l = /(^|[ _-])L($|[ _.-])/.test(f), r = /(^|[ _-])R($|[ _.-])/.test(f);
+  return l !== r ? base.replace(/\bL\/R\b/, l ? 'L' : 'R') : base;
+}
+const keyCmp = (a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : a.c < b.c ? -1 : a.c > b.c ? 1 : 0;
+/* o = {cfg, colors, hex(m,c), rho(m,c), geom(spec) -> Float64Array|null, skip:Set, copies:{g:n}, area} */
+function makePlates(o){
+  const cfg = o.cfg, plates = [], groups = new Map(), use = new Map(), missing = [];
+  const add = (m, c, gr) => { const k = m + '\u0000' + c; const u = use.get(k) || {m, c, grams: 0}; u.grams += gr; use.set(k, u); };
+  let tris = 0;
+  for (const [g, p] of Object.entries(cfg.parts)){
+    if (o.skip.has(g)) continue;
+    const specs = itemSpecs(p, o.copies[g]), m = p.material, c = o.colors[g];
+    const base = p.label.split(' (')[0];
+    specs.forEach((spec, k) => {
+      const t = o.geom(spec);
+      if (!t){ if (!missing.includes(g)) missing.push(g); return; }
+      tris += t.length / 9;
+      if (tris > LIMITS.exportTris) throw new Error('the plates would hold over ' + LIMITS.exportTris.toLocaleString('en-US') + ' triangles; lower COPIES or skip some part groups');
+      const label = specs.length > 1 ? base + ' ' + (k + 1) : singleLabel(base, spec);
+      add(m, c, volumeMM3(t) / 1000 * o.rho(m, c));
+      if (p.one_per_plate) plates.push({m, c, objs: [{label, g, tri: t}], groups: [g], single: true});
+      else {
+        const key = m + '\u0000' + c;
+        if (!groups.has(key)) groups.set(key, {m, c, items: []});
+        groups.get(key).items.push({label, g, tri: t});
+      }
+    });
+  }
+  for (const grp of [...groups.values()].sort(keyCmp))
+    for (const pl of packPlates(grp.items, o.area))
+      plates.push({m: grp.m, c: grp.c, objs: pl, groups: [...new Set(pl.map(x => x.g))].sort()});
+  plates.forEach((p, i) => {
+    if (p.single) p.objs = packPlates(p.objs, o.area)[0];
+    p.n = i + 1; p.hex = o.hex(p.m, p.c);
+    p.grams = p.objs.reduce((s, x) => s + volumeMM3(x.tri) / 1000 * o.rho(p.m, p.c), 0);
+  });
+  return {plates, use: [...use.values()].sort(keyCmp), missing};
+}
+function spoolProblems(use, cap){
+  const out = [];
+  for (const u of use){ const c = cap(u.m, u.c); if (c && u.grams * 1.15 > c) out.push(u.m + ' ' + u.c + ': about ' + u.grams.toFixed(0) + ' g (+15 % waste) exceeds one ' + c + ' g spool'); }
+  return out;
+}
+const SAFE_FILE_RE = /[^A-Za-z0-9._+-]/g;
+const safeFile = s => String(s).replace(SAFE_FILE_RE, '_').slice(0, 120);
+function namePlates(plates, build){
+  for (const p of plates){
+    p.file = safeFile(build + '_P' + String(p.n).padStart(2, '0') + '_' + p.m + '_' + p.c + '_' + p.groups.join('-')) + '.3mf';
+    p.title = 'Wheeled Biped ' + build + ' plate ' + p.n + ': ' + p.m + ' ' + p.c;
+  }
+}
+
+/* ---------- 3MF ---------- */
+function xmlEsc(s){
+  return String(s).replace(/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+function model3MF(objs, hex, title){
+  if (!HEX_RE.test(hex)) throw new Error('bad display color');
+  // the XML is written in ~1 MB pieces straight into UTF-8 chunks, then joined once into one Uint8Array
+  const chunks = []; let buf = '', size = 0;
+  const w = s => { buf += s; if (buf.length >= 1048576){ const u = enc.encode(buf); chunks.push(u); size += u.length; buf = ''; } };
+  w('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ' +
+    'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">' +
+    '<metadata name="Title">' + xmlEsc(title) + '</metadata><metadata name="Application">WheeledBiped THEMEMAKER</metadata>' +
+    '<resources><basematerials id="1"><base name="' + xmlEsc(title) + '" displaycolor="' + hex.toUpperCase() + 'FF"/></basematerials>');
+  let dropped = 0;
+  objs.forEach((ob, j) => {
+    const id = j + 2, t = ob.tri, map = new Map(), vp = [], fi = new Int32Array(t.length / 3), idx = new Int32Array(3);
+    let nf = 0;
+    for (let f = 0; f < t.length; f += 9){
+      for (let k = 0; k < 3; k++){
+        const p = f + 3 * k;
+        if (!Number.isFinite(t[p]) || !Number.isFinite(t[p+1]) || !Number.isFinite(t[p+2])) throw new Error(ob.label + ' has a NaN or infinite coordinate');
+        const key = vkey(t, p); let v = map.get(key);
+        if (v === undefined){ v = map.size; map.set(key, v); vp.push(p); }
+        idx[k] = v;
+      }
+      if (idx[0] === idx[1] || idx[1] === idx[2] || idx[0] === idx[2]){ dropped++; continue; }
+      fi[nf * 3] = idx[0]; fi[nf * 3 + 1] = idx[1]; fi[nf * 3 + 2] = idx[2]; nf++;
+    }
+    if (!nf) throw new Error(ob.label + ' has no usable triangles');
+    const lab = String(ob.label).replace(/&/g, 'and').replace(/"/g, "'");
+    w('<object id="' + id + '" name="' + xmlEsc(lab) + '" type="model" pid="1" pindex="0"><mesh><vertices>');
+    for (const p of vp) w('<vertex x="' + t[p].toFixed(4) + '" y="' + t[p+1].toFixed(4) + '" z="' + t[p+2].toFixed(4) + '"/>');
+    w('</vertices><triangles>');
+    for (let i = 0; i < nf * 3; i += 3) w('<triangle v1="' + fi[i] + '" v2="' + fi[i+1] + '" v3="' + fi[i+2] + '"/>');
+    w('</triangles></mesh></object>');
+  });
+  w('</resources><build>');
+  objs.forEach((ob, j) => w('<item objectid="' + (j + 2) + '"/>'));
+  w('</build></model>');
+  if (buf){ const u = enc.encode(buf); chunks.push(u); size += u.length; }
+  const bytes = new Uint8Array(size); let o = 0;
+  for (const c of chunks){ bytes.set(c, o); o += c.length; }
+  chunks.length = 0;
+  return {bytes, dropped, get xml(){ return new TextDecoder('utf-8').decode(bytes); }};   // xml: for tests only
+}
+const CT_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+  '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+const RELS_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+async function build3MF(objs, hex, title, date){   // -> {bytes, dropped}
+  const m = model3MF(objs, hex, title);
+  const bytes = await zip([{name: '[Content_Types].xml', data: CT_XML}, {name: '_rels/.rels', data: RELS_XML}, {name: '3D/3dmodel.model', data: m.bytes}], date);
+  return {bytes, dropped: m.dropped};
+}
+async function write3MF(objs, hex, title, date){ return (await build3MF(objs, hex, title, date)).bytes; }
+
+/* ---------- ZIP (no ZIP64; deflate-raw via CompressionStream when present, else stored) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function deflateRaw(u8){
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const s = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  } catch (e){ return null; }
+}
+/* every path segment starts with a letter, digit or '[' ([Content_Types].xml); the one fixed 3MF name
+   that cannot (_rels/.rels) is allowed by exact match only */
+const ZIP_NAME_RE = /^(?=.{1,200}$)(?!.*\.\.)[A-Za-z0-9\[][A-Za-z0-9._+\-\[\]]*(?:\/[A-Za-z0-9\[][A-Za-z0-9._+\-\[\]]*)*$/;
+const ZIP_FIXED = new Set(['_rels/.rels']);
+async function zip(entries, date){
+  const d = date || new Date();
+  const dtime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const ddate = ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  if (entries.length > 65535) throw new Error('too many ZIP entries');
+  const chunks = [], central = []; let off = 0;
+  for (const e of entries){
+    if (typeof e.name !== 'string' || !(ZIP_NAME_RE.test(e.name) || ZIP_FIXED.has(e.name))) throw new Error('unsafe ZIP entry name');
+    const nb = enc.encode(e.name);
+    const data = typeof e.data === 'string' ? enc.encode(e.data) : e.data;
+    const crc = crc32(data); let comp = data, method = 0;
+    if (!e.store){ const z = await deflateRaw(data); if (z && z.length < data.length){ comp = z; method = 8; } }
+    if (data.length >= 0xFFFFFFFF || off + 30 + nb.length + comp.length >= 0xFFFFFFFF) throw new Error('export is over 4 GB (ZIP64 not supported)');
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, method, true);
+    lh.setUint16(10, dtime, true); lh.setUint16(12, ddate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, comp.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nb.length, true); lh.setUint16(28, 0, true);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, method, true); ch.setUint16(12, dtime, true); ch.setUint16(14, ddate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, comp.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nb.length, true);
+    ch.setUint32(42, off, true);
+    chunks.push(new Uint8Array(lh.buffer), nb, comp); central.push(new Uint8Array(ch.buffer), nb);
+    off += 30 + nb.length + comp.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, entries.length, true); eo.setUint16(10, entries.length, true);
+  eo.setUint32(12, cdSize, true); eo.setUint32(16, off, true);
+  const all = chunks.concat(central, [new Uint8Array(eo.buffer)]);
+  const out = new Uint8Array(all.reduce((s, c) => s + c.length, 0)); let p = 0;
+  for (const c of all){ out.set(c, p); p += c.length; }
+  return out;
+}
+
+/* ---------- PRINT_SETTINGS.md ---------- */
+const f0 = v => (Math.abs(v) < 0.5 ? 0 : v).toFixed(0);
+function printSettingsMD(o){
+  // o = {cfg, build, themeLine, area, bedLine, use, plates, prof:{m:{nozzle,bed,fan,speed}}, skip:[g], copiesNote:[str]}
+  const cfg = o.cfg, A = o.area;
+  let s = '# Print settings: build ' + o.build + ', ' + o.themeLine + '\n\n' +
+    'One color per plate. Each 3MF is plain core 3MF (meshes, positions, display color only), laid out in a ' +
+    f0(A.w) + ' x ' + f0(A.h) + ' mm area centered at (' + f0(A.cx) + ', ' + f0(A.cy) + '). If a slicer places it off the bed, use Arrange.\n\n' +
+    (o.bedLine ? o.bedLine + '\n\n' : '') +
+    'Slicer settings are not embedded (that part of a 3MF is slicer-specific). Set them per plate and, where noted, per object.\n\n' +
+    'Filament use (estimate, 100 % infill, before brim and waste):\n' +
+    o.use.map(u => '- ' + u.m + ' ' + u.c + ': about ' + u.grams.toFixed(0) + ' g\n').join('') +
+    (o.skip.length ? '\nSkipped (already printed or not wanted): ' + o.skip.map(g => cfg.parts[g].label).join(', ') + '\n' : '') +
+    (o.copiesNote.length ? '\nCopies changed from the default: ' + o.copiesNote.join(', ') + '\n' : '') + '\n';
+  for (const p of o.plates){
+    const pr = cfg.print_profiles[p.m], ed = o.prof[p.m];
+    s += '## Plate ' + p.n + ': ' + p.m + ', ' + p.c + '\n\nFile: `' + p.file + '`  \nParts: ' + p.objs.map(x => x.label).join(', ') +
+      '\n\nFilament: SUNLU ' + p.m + ', ' + p.c + '. Profile: start from "' + pr.profile + '", nozzle ' + ed.nozzle + ' C, bed ' + ed.bed +
+      ' C, part fan ' + ed.fan + ', max ' + ed.speed + ' mm/s, ' + pr.chamber + '.\n\nPer part:\n' +
+      p.groups.map(g => '- ' + cfg.parts[g].label + ': ' + cfg.parts[g].settings + '\n').join('') + '\n';
+  }
+  return s;
+}
+
+return {CFG, LIMITS, parseSTL, bounds, volumeMM3, splitShells, splitHub, fileInfo, slots, matchFiles, palette, themeColors,
+        checkColors, validateTheme, themeToJSON, itemSpecs, packPlates, makePlates, spoolProblems, namePlates, safeFile,
+        xmlEsc, model3MF, build3MF, write3MF, crc32, zip, printSettingsMD, singleLabel, colorNameOK, HEX_RE, CNAME_RE, TNAME_RE};
+})();
+/* CORE-END */
+
+/* ROBOT-BEGIN  (original stylized Gantrel built from boxes, links and turned shapes in code; pure math, no DOM, no files, no network, no upstream geometry) */
+const ROBOT = (() => {
+  /* world: x fore-aft (front +), y lateral, z up, millimeters. Body 60 x 64 x 54, wheel 54 dia x 13, hub 39 dia, thigh 52. */
+  const H = [4, 91], K = [38, 52], A = [0, 27];   // hip, knee, wheel axle as [x, z]
+  const METAL = [0.62, 0.64, 0.67], RUBBER = [0.07, 0.07, 0.08], DARK = [0.045, 0.05, 0.06], PCB = [0.05, 0.27, 0.17], GOLD = [0.78, 0.62, 0.24];
+  const parts = [];
+  const add = (g, name, ex, o) => { const p = Object.assign({g, name, ex, fix: null, spec: 1, when: '', glass: false, t: []}, o || {}); parts.push(p); return p.t; };
+  const tri = (t, a, b, c) => { t.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); };
+  const P3 = (ax, u, v, w) => ax === 'x' ? [w, u, v] : ax === 'y' ? [u, w, v] : [u, v, w];
+  function prism(t, ax, poly, lo, hi){   // convex polygon [[u, v], ...] pushed along one axis, with end caps
+    const n = poly.length, c0 = P3(ax, poly[0][0], poly[0][1], lo), c1 = P3(ax, poly[0][0], poly[0][1], hi);
+    for (let i = 0; i < n; i++){
+      const a = poly[i], b = poly[(i + 1) % n];
+      const a0 = P3(ax, a[0], a[1], lo), a1 = P3(ax, a[0], a[1], hi), b0 = P3(ax, b[0], b[1], lo), b1 = P3(ax, b[0], b[1], hi);
+      tri(t, a0, b0, b1); tri(t, a0, b1, a1);
+      if (i > 0 && i < n - 1){ tri(t, c0, a0, b0); tri(t, c1, a1, b1); }
+    }
+  }
+  const rect = (u0, u1, v0, v1, c) => c ? [[u0 + c, v0], [u1 - c, v0], [u1, v0 + c], [u1, v1 - c], [u1 - c, v1], [u0 + c, v1], [u0, v1 - c], [u0, v0 + c]] : [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const circ = (cu, cv, r, n) => Array.from({length: n}, (_, i) => [cu + r * Math.cos(i / n * 2 * Math.PI), cv + r * Math.sin(i / n * 2 * Math.PI)]);
+  function stad(p0, p1, r0, r1, n){      // link outline: two round ends joined by straight sides
+    const a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), o = [];
+    for (let i = 0; i <= n; i++){ const b = a - Math.PI / 2 + i / n * Math.PI; o.push([p1[0] + r1 * Math.cos(b), p1[1] + r1 * Math.sin(b)]); }
+    for (let i = 0; i <= n; i++){ const b = a + Math.PI / 2 + i / n * Math.PI; o.push([p0[0] + r0 * Math.cos(b), p0[1] + r0 * Math.sin(b)]); }
+    return o;
+  }
+  function lathe(t, c, prof, n){         // profile [[radius, y], ...] turned about the lateral axis through c = [x, z]
+    for (let i = 0; i < n; i++){
+      const a0 = i / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      for (let k = 0; k < prof.length - 1; k++){
+        const r0 = prof[k][0], y0 = prof[k][1], r1 = prof[k + 1][0], y1 = prof[k + 1][1];
+        const p = [c[0] + r0 * c0, y0, c[1] + r0 * s0], q = [c[0] + r0 * c1, y0, c[1] + r0 * s1], r = [c[0] + r1 * c1, y1, c[1] + r1 * s1], s = [c[0] + r1 * c0, y1, c[1] + r1 * s0];
+        if (r0 > 0) tri(t, p, q, r);
+        if (r1 > 0) tri(t, p, r, s);
+      }
+    }
+  }
+  function rrect(x0, x1, y0, y1, r, n){  // rounded rectangle outline, 4 * (n + 1) points
+    const o = [], cs = [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]];
+    for (const [cx, cy, q] of cs) for (let i = 0; i <= n; i++){ const a = (q + i / n) * Math.PI / 2; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+    return o;
+  }
+  function canopy(t){                    // clear cover: 59.5 long x 59 wide, 26 above the deck, 3 degree draft, rounded corners and top edge
+    const z0 = 121, wall = 17.5, R = 8.5, layers = [[0, z0], [wall * Math.tan(3 * Math.PI / 180), z0 + wall]];
+    const d0 = layers[1][0];
+    for (let i = 1; i <= 6; i++){ const a = i / 6 * Math.PI / 2; layers.push([d0 + R * (1 - Math.cos(a)), z0 + wall + R * Math.sin(a)]); }
+    const ring = (d, z) => rrect(-19.75 + d, 39.75 - d, -29.5 + d, 29.5 - d, Math.max(13 - d, 3), 7).map(p => [p[0], p[1], z]);
+    let prev = ring(layers[0][0], layers[0][1]);
+    for (let k = 1; k < layers.length; k++){
+      const cur = ring(layers[k][0], layers[k][1]), n = cur.length;
+      for (let i = 0; i < n; i++){ const j = (i + 1) % n; tri(t, prev[i], prev[j], cur[j]); tri(t, prev[i], cur[j], cur[i]); }
+      prev = cur;
+    }
+    for (let i = 1; i < prev.length - 1; i++) tri(t, prev[0], prev[i], prev[i + 1]);
+  }
+
+  /* body */
+  prism(add('base', '', [0, 0, 0]), 'y', rect(-18, 38, 66, 116, 5), -29, 29);
+  prism(add('bottom', '', [0, 0, -18]), 'z', rect(-17, 37, -27, 27, 4), 62, 66);
+  prism(add('motor', '', [-18, 0, 0]), 'x', rect(-22, 22, 72, 110, 4), -23, -18);
+  prism(add('deck', '', [0, 0, 14]), 'z', rect(-20, 40, -32, 32, 6), 118, 121);
+  const sh = add('shell', '', [0, 0, 40], {when: 'shell'});
+  prism(sh, 'y', [[-12, 121], [31, 121], [28, 134], [21, 139], [-5, 139], [-10, 134]], -26, 26);
+  prism(sh, 'y', [[-2, 139], [17, 139], [15, 142.5], [0, 142.5]], -15, 15);
+  prism(add('fuse', '', [-14, 0, 24]), 'z', rect(-19.5, -14, -8, 8, 1), 121, 127);
+  const mg = add('mag', '', [0, 0, 24]);
+  for (const s of [1, -1]) prism(mg, 'z', circ(36, s * 28, 3.2, 20), 121, 124.5);
+  const cc = add('ccov', '', [18, 0, 0]);
+  for (const s of [1, -1]) prism(cc, 'z', circ(38.5, s * 24.5, 3.6, 20), 66, 116);
+  prism(add(null, 'Sensor lens', [12, 0, 0], {fix: DARK, spec: 1.8}), 'x', rect(-14, 14, 92, 104, 3), 38, 39.2);
+  /* what shows through the clear cover (drawn only with the clear cover) */
+  const EL = {when: 'clear', ex: [0, 0, 18]};
+  prism(add(null, 'Electronics', EL.ex, {fix: PCB, when: 'clear'}), 'z', rect(-10, 30, -22, 22, 2), 122, 123.6);
+  prism(add(null, 'Electronics', EL.ex, {fix: DARK, when: 'clear', spec: 1.6}), 'z', rect(4, 18, -8, 8, 0), 123.6, 126);
+  prism(add(null, 'Electronics', EL.ex, {fix: METAL, when: 'clear', spec: 1.6}), 'z', rect(-7, 1, 6, 19, 1), 123.6, 127);
+  const gd = add(null, 'Electronics', EL.ex, {fix: GOLD, when: 'clear', spec: 1.6});
+  for (let i = 0; i < 8; i++) prism(gd, 'z', rect(-8 + i * 4.6, -6 + i * 4.6, -20.5, -18.5, 0), 123.6, 130);
+  prism(add(null, 'Electronics', EL.ex, {fix: [0.1, 0.16, 0.3], when: 'clear'}), 'z', rect(21, 28, -12, 14, 1), 123.6, 131);
+  canopy(add('shell', '', [0, 0, 40], {when: 'clear', glass: true}));
+
+  /* legs and wheels, mirrored */
+  for (const s of [1, -1]){
+    const Y = (a, b) => s > 0 ? [a, b] : [-b, -a], L = prof => prof.map(p => [p[0], s * p[1]]);
+    prism(add('side', '', [0, s * 20, 0]), 'y', rect(-20, 40, 64, 118, 7), ...Y(29, 32));
+    lathe(add('motor', '', [0, s * 10, 0]), H, L([[15, 32], [15, 33.2], [0, 33.2]]), 32);
+    prism(add('calf', '', [0, s * 22, 0]), 'y', stad(K, A, 7, 8.5, 14), ...Y(27, 32.6));
+    prism(add('rod', '', [0, s * 31, 0]), 'y', stad([-9, 80], [25, 44], 2.8, 2.8, 8), ...Y(33.2, 36));
+    prism(add('thigh', '', [0, s * 40, 0]), 'y', stad(H, K, 9.5, 7, 14), ...Y(33.2, 38));
+    prism(add('tcov', '', [0, s * 54, 0]), 'y', stad(H, K, 7, 4.8, 14), ...Y(38, 40));
+    const bolt = add(null, 'Bolt', [0, s * 54, 0], {fix: METAL, spec: 1.8});
+    lathe(bolt, H, L([[2.6, 40], [2.6, 41.2], [0, 41.2]]), 12); lathe(bolt, K, L([[2.2, 40], [2.2, 41.2], [0, 41.2]]), 12);
+    lathe(add(null, 'Motor', [0, s * 8, 0], {fix: METAL, spec: 1.6}), A, L([[0, 12], [9, 12], [11, 13.5], [11, 27]]), 32);
+    lathe(add(null, 'Tire (soft rubber, always dark)', [0, s * 64, 0], {fix: RUBBER, spec: 0.4}), A,
+      L([[19.5, 34], [25, 34], [27, 36], [27, 39.5], [26, 40], [26, 41], [27, 41.5], [27, 45], [25, 47], [19.5, 47]]), 56);
+    lathe(add('hub', '', [0, s * 78, 0]), A, L([[0, 34.6], [19.5, 34.6], [19.5, 46.4], [14.5, 46.4], [12.5, 43], [5, 43], [5, 47.5], [0, 47.5]]), 48);
+    lathe(add('ring', '', [0, s * 94, 0]), A, L([[14.5, 46.4], [14.5, 49.2], [17, 49.2], [18, 48.2], [18, 46.4]]), 48);
+  }
+  return {H, K, A, parts: parts.map(p => ({g: p.g, name: p.name, ex: p.ex, fix: p.fix, spec: p.spec, when: p.when, glass: p.glass, pos: new Float32Array(p.t)}))};
+})();
+/* ROBOT-END */
+
+/* ============================================================
+   UI  (DOM APIs and textContent only; no HTML string sinks)
+   ============================================================ */
+const C = CORE, CFG = C.CFG;
+const $ = id => document.getElementById(id);
+const GROUPS = Object.keys(CFG.parts), MATS = Object.keys(CFG.filament), SLOTS = C.slots(CFG);
+const own = (o, k) => o !== null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
+const PRESETS = [
+  ['p1s', 'BAMBU LAB P1S / P2S / X1', 256, 256],
+  ['ad5m', 'FLASHFORGE ADVENTURER 5M', 220, 220],
+  ['mk4', 'PRUSA MK4', 250, 210],
+  ['ender3', 'CREALITY ENDER-3', 220, 220],
+  ['custom', 'CUSTOM', 0, 0]];
+const PREF_KEY = 'gantrel.design.v1';
+/* plain names for the customizer; a part group this list does not know falls back to its label in themes.json */
+const FRIENDLY = {side: 'Side panels', bottom: 'Belly panel', base: 'Body core', motor: 'Motor mount', rod: 'Leg rods', thigh: 'Upper legs',
+  tcov: 'Upper leg covers', ccov: 'Front pillars', calf: 'Lower legs', hub: 'Wheel hubs', ring: 'Wheel rings', deck: 'Top deck',
+  fuse: 'Fuse clip', shell: 'Top shell', mag: 'Magnet holders'};
+const friendly = g => own(FRIENDLY, g) ? FRIENDLY[g] : own(CFG.parts, g) ? CFG.parts[g].label : '';
+/* clear top cover (concept): tint name -> [r, g, b, opacity] */
+const TINTS = {clear: [0.86, 0.95, 1.0, 0.13], smoke: [0.1, 0.1, 0.12, 0.5], amber: [1.0, 0.6, 0.12, 0.3], blue: [0.25, 0.6, 1.0, 0.28], green: [0.55, 0.95, 0.3, 0.26]};
+const COVER_NOTE = 'Concept cover: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. ' +
+  'It takes the place of the printed top shell so the electronics show through. No cover files are included yet.';
+
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if (props) for (const k of Object.keys(props)){
+    const v = props[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'innerHTML' || k === 'outerHTML' || k === 'srcdoc') throw new Error('blocked');
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected') e[k] = v;
+    else e.setAttribute(k, String(v));
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+const sw = hex => { const s = h('span', {class: 'sw'}); if (C.HEX_RE.test(hex)) s.style.background = hex; return s; };
+const clip = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const pad2 = n => String(n).padStart(2, '0');
+const cap = s => { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); };
+function today(){ const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function buildOK(b){
+  const m = /^(\d{4})-(\d{2})-(\d{2})\.([1-9]\d{0,2})$/.exec(b); if (!m) return false;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1) return false;
+  return d <= new Date(y, mo, 0).getDate();
+}
+
+const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k of Object.keys(attrs)) e.setAttribute(k, String(attrs[k])); return e; };
+
+/* ---------- state ---------- */
+const S = {
+  sk: 'carbon_core', ak: 'pit_crew', useCustom: false, custom: null,
+  cover: 'shell', tint: 'clear',
+  files: [], nextId: 1,
+  skip: new Set(), copies: {},
+  bed: {preset: 'ad5m', W: 220, D: 220, margin: 10, gap: 8}, unit: 'mm',
+  prof: {}, spool: {},
+  build: today() + '.1',
+  plate: -1, mode: 'design', view: 'robot', shopView: '3d', panel: 'files',
+  sel: null, hover: null, addOpen: false, spin: true, explode: false
+};
+if (!own(CFG.structural, S.sk)) S.sk = Object.keys(CFG.structural)[0];
+if (!own(CFG.accent, S.ak)) S.ak = Object.keys(CFG.accent)[0];
+for (const g of GROUPS) S.copies[g] = CFG.parts[g].files.length;
+for (const m of MATS){ const p = CFG.print_profiles[m]; S.prof[m] = {nozzle: p.nozzle_c, bed: p.bed_c, fan: p.part_fan, speed: p.max_speed_mm_s}; }
+let R = {plates: [], use: [], msgs: [], ok: false};
+
+/* theme preferences only (no file names, no geometry, nothing personal) */
+function savePrefs(){
+  try {
+    localStorage.setItem(PREF_KEY, JSON.stringify({sk: S.sk, ak: S.ak, useCustom: S.useCustom, cover: S.cover, tint: S.tint,
+      custom: S.custom ? JSON.parse(C.themeToJSON(S.custom)) : null}));
+  } catch (e){ /* storage off: fine */ }
+}
+function loadPrefs(){
+  let o; try { const t = localStorage.getItem(PREF_KEY); if (!t || t.length > 65536) return; o = JSON.parse(t); } catch (e){ return; }
+  if (!o || typeof o !== 'object') return;
+  if (typeof o.sk === 'string' && Object.prototype.hasOwnProperty.call(CFG.structural, o.sk)) S.sk = o.sk;
+  if (typeof o.ak === 'string' && Object.prototype.hasOwnProperty.call(CFG.accent, o.ak)) S.ak = o.ak;
+  if (o.custom){ try { S.custom = C.validateTheme(JSON.stringify(o.custom), CFG); } catch (e){ S.custom = null; } }
+  S.useCustom = !!(o.useCustom === true && S.custom);
+  if (o.cover === 'clear' || o.cover === 'shell') S.cover = o.cover;
+  if (typeof o.tint === 'string' && own(TINTS, o.tint)) S.tint = o.tint;
+}
+
+const pal = () => C.palette(CFG, S.custom ? S.custom.palette : null);
+const hexOf = (m, c) => { const p = pal(); return Object.prototype.hasOwnProperty.call(p, m) && Object.prototype.hasOwnProperty.call(p[m], c) ? p[m][c] : '#808080'; };
+/* a group set to 0 copies counts as PRINTED everywhere (plates, FILES panel, PRINT_SETTINGS.md) */
+const skipped = g => S.skip.has(g) || S.copies[g] === 0;
+const skipSet = () => new Set(GROUPS.filter(skipped));
+function spoolOf(m, c){
+  const k = m + '|' + c;
+  if (!S.spool[k]) S.spool[k] = {g: CFG.filament[m].spool_g || 0, rho: CFG.filament[m].density_g_cm3};
+  return S.spool[k];
+}
+function currentColors(){ return S.useCustom && S.custom ? S.custom.colors : C.themeColors(CFG, S.sk, S.ak); }
+function themeKey(){
+  return S.useCustom && S.custom ? 'custom-' + S.custom.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') : S.sk + '+' + S.ak;
+}
+function themeName(){ return S.useCustom && S.custom ? 'CUSTOM: ' + S.custom.name : CFG.structural[S.sk].name + ' + ' + CFG.accent[S.ak].name; }
+function areaOf(){
+  const m = S.bed.margin;
+  return {w: S.bed.W - 2 * m, h: S.bed.D - 2 * m, cx: S.bed.W / 2, cy: S.bed.D / 2, gap: S.bed.gap};
+}
+
+/* ---------- geometry from loaded files ---------- */
+function geom(spec){
+  const [path, sub] = spec.split('#'), base = path.split('/').pop();
+  const f = S.files.find(x => x.slot === base && x.tri);
+  if (!f) return null;
+  if (!sub) return f.tri;
+  if (!f.split && !f.splitErr){ try { f.split = C.splitHub(f.tri); } catch (e){ f.splitErr = e.message; } }
+  return f.split ? f.split[sub] || null : null;
+}
+
+/* ---------- compute ---------- */
+function validateInputs(msgs){
+  let ok = true;
+  const A = areaOf();
+  if (!(S.bed.W >= 50 && S.bed.W <= 1000 && S.bed.D >= 50 && S.bed.D <= 1000)){ msgs.push(['e', 'Bed size must be 50 to 1000 mm.']); ok = false; }
+  if (!(S.bed.margin >= 0 && A.w >= 30 && A.h >= 30)){ msgs.push(['e', 'Margin leaves less than 30 mm of usable area.']); ok = false; }
+  if (!(S.bed.gap >= 0 && S.bed.gap <= 50)){ msgs.push(['e', 'Part gap must be 0 to 50 mm.']); ok = false; }
+  for (const m of MATS){
+    const p = S.prof[m];
+    if (!(p.nozzle >= 150 && p.nozzle <= 350)){ msgs.push(['e', m + ' nozzle must be 150 to 350 C.']); ok = false; }
+    if (!(p.bed >= 0 && p.bed <= 130)){ msgs.push(['e', m + ' bed must be 0 to 130 C.']); ok = false; }
+    if (!(p.speed >= 10 && p.speed <= 1000)){ msgs.push(['e', m + ' max speed must be 10 to 1000 mm/s.']); ok = false; }
+    if (!/^\d{1,3}( ?- ?\d{1,3})? ?%$/.test(p.fan)){ msgs.push(['e', m + ' part fan must look like "30-50 %".']); ok = false; }
+  }
+  for (const k of Object.keys(S.spool)){
+    const s = S.spool[k];
+    if (!(s.g >= 0 && s.g <= 10000) || !(s.rho >= 0.5 && s.rho <= 3)){ msgs.push(['e', 'Spool ' + k.replace('|', ' ') + ': size 0-10000 g, density 0.5-3 g/cm3.']); ok = false; }
+  }
+  if (!buildOK(S.build)){ msgs.push(['e', 'Build number must be YYYY-MM-DD.N with a real date, e.g. ' + today() + '.1']); ok = false; }
+  return ok;
+}
+function recompute(){
+  const msgs = []; let ok = validateInputs(msgs), colors = null;
+  try { colors = currentColors(); C.checkColors(CFG, colors, pal()); } catch (e){ msgs.push(['e', 'Theme: ' + e.message]); ok = false; colors = null; }
+  let res = {plates: [], use: [], missing: []};
+  if (colors){
+    try {
+      res = C.makePlates({cfg: CFG, colors, hex: hexOf, rho: (m, c) => spoolOf(m, c).rho, geom,
+        skip: skipSet(), copies: S.copies, area: areaOf()});
+    } catch (e){ msgs.push(['e', e.message]); ok = false; }
+  }
+  for (const f of S.files) if (f.splitErr && f.slot) msgs.push(['e', clip(f.name, 80) + ': ' + f.splitErr]);
+  if (res.missing.length){
+    msgs.push(['w', 'Load or mark as printed: ' + res.missing.map(g => CFG.parts[g].label).join(', ') + '. Export needs every part group.']);
+    ok = false;
+  }
+  const sp = C.spoolProblems(res.use, (m, c) => spoolOf(m, c).g);
+  for (const s of sp) msgs.push(['e', s + '. Pick another color for some parts or skip some.']);
+  if (sp.length) ok = false;
+  const turned = []; for (const p of res.plates) for (const o of p.objs) if (o.rotated) turned.push(o.label);
+  if (turned.length) msgs.push(['w', 'Turned 90 degrees to fit this bed: ' + turned.join(', ') + '.']);
+  C.namePlates(res.plates, buildOK(S.build) ? S.build : 'BUILD');
+  if (!res.plates.length && !msgs.length) msgs.push(GROUPS.every(skipped)
+    ? ['w', 'Every part group is marked printed (or set to 0 copies): there is nothing to plate. Untick a group in PARTS to export it.']
+    : ['w', 'Load your STL files to build plates (FILES tab, or drop them anywhere).']);
+  if (S.cover === 'clear') msgs.push(['w', 'Clear top cover: there are no print files for the clear cover yet. The printed top shell is still in the plates; tick it as PRINTED in PARTS to leave it out.']);
+  if (ok && res.plates.length) msgs.push(['g', res.plates.length + ' plates ready. Spool check passed.']);
+  if (S.plate >= res.plates.length) S.plate = -1;
+  R = {plates: res.plates, use: res.use, missing: res.missing, msgs, ok: ok && res.plates.length > 0, colors};
+  renderAll();
+  uploadScene();
+}
+let rcT = 0;
+function later(){ clearTimeout(rcT); rcT = setTimeout(recompute, 120); }
+/* every export starts here: drop the pending debounce, recompute from the current inputs, and go on only if valid */
+function freshOK(){ clearTimeout(rcT); rcT = 0; recompute(); return R.ok; }
+
+/* ---------- files ---------- */
+let totalBytes = 0, totalTris = 0;
+async function addFiles(list){
+  const arr = [...list].filter(f => /\.stl$/i.test(f.name));
+  const skipped = list.length - arr.length, before = S.files.length;
+  for (const f of arr){
+    if (S.files.length >= C.LIMITS.files){ flash('e', 'File limit (' + C.LIMITS.files + ') reached.'); break; }
+    const rec = {id: S.nextId++, name: String(f.name).slice(0, 255), size: f.size, tri: null, n: 0, err: '', fmt: ''};
+    if (S.files.some(x => x.name === rec.name)) rec.err = 'same name already loaded';
+    else if (f.size > C.LIMITS.fileBytes) rec.err = 'larger than ' + C.LIMITS.fileBytes / 1048576 + ' MB';
+    else if (totalBytes + f.size > C.LIMITS.totalBytes) rec.err = 'total size limit reached';
+    else {
+      try {
+        const r = C.parseSTL(await f.arrayBuffer());
+        if (totalTris + r.n > C.LIMITS.totalTris) throw new Error('total triangle limit reached');
+        rec.tri = r.tri; rec.n = r.n; rec.fmt = r.format; totalBytes += f.size; totalTris += r.n;
+      } catch (e){ rec.err = e.message; }
+    }
+    S.files.push(rec);
+  }
+  if (skipped > 0) flash('w', skipped + ' file(s) skipped: only .stl files are read.');
+  const rejected = S.files.length - before - S.files.slice(before).filter(f => f.tri).length;
+  if (rejected > 0) flash('e', rejected + ' file(s) rejected: see the FILES tab for the reason.');
+  rematch(); recompute();
+}
+function rematch(){
+  const r = C.matchFiles(S.files.map(f => ({name: f.name, usable: !!f.tri, lock: f.lock})), SLOTS);
+  S.files.forEach((f, i) => {
+    const slot = f.tri ? r[i].slot : null;
+    if (slot !== f.slot) f.splitErr = '';   // a failed hub split belongs to the old assignment
+    f.slot = slot; f.hint = r[i].hint; });
+}
+function removeFile(id){
+  const i = S.files.findIndex(f => f.id === id); if (i < 0) return;
+  const f = S.files[i]; if (f.tri){ totalBytes -= f.size; totalTris -= f.n; }
+  S.files.splice(i, 1); rematch(); recompute();
+}
+function assignFile(id, base){
+  const f = S.files.find(x => x.id === id); if (!f) return;
+  if (base) for (const o of S.files) if (o !== f && o.slot === base) o.lock = '';
+  f.lock = base || ''; rematch(); recompute();
+}
+async function walk(entry, depth, out, b){
+  if (++b.n > 5000 || out.length >= C.LIMITS.files) return;
+  if (entry.isFile){ if (/\.stl$/i.test(entry.name)) out.push(await new Promise((res, rej) => entry.file(res, rej))); }
+  else if (entry.isDirectory && depth < 8){
+    const rd = entry.createReader();
+    for (;;){
+      const batch = await new Promise((res, rej) => rd.readEntries(res, rej));
+      if (!batch.length || b.n > 5000) break;
+      for (const e of batch) await walk(e, depth + 1, out, b);
+    }
+  }
+}
+
+/* ---------- downloads ---------- */
+function download(bytes, name, type){
+  const url = URL.createObjectURL(new Blob([bytes], {type}));
+  const a = h('a', {href: url, download: C.safeFile(name)});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const mmTxt = v => String(+(+v).toFixed(2));   // inch input converted to mm: 12.700000000000001 -> 12.7
+function mdText(){
+  const skip = GROUPS.filter(skipped);
+  const copiesNote = GROUPS.filter(g => !skipped(g) && S.copies[g] !== CFG.parts[g].files.length)
+    .map(g => CFG.parts[g].label + ' ' + S.copies[g] + ' (default ' + CFG.parts[g].files.length + ')');
+  const pr = PRESETS.find(p => p[0] === S.bed.preset);
+  // theme names in backticks: a name like www.example.com must not turn into a link in a Markdown viewer
+  const themeLine = S.useCustom && S.custom ? 'custom theme `' + S.custom.name + '`'
+    : 'structural `' + CFG.structural[S.sk].name + '` + accent `' + CFG.accent[S.ak].name + '`';
+  return C.printSettingsMD({cfg: CFG, build: S.build, themeLine, area: areaOf(), use: R.use, plates: R.plates, prof: S.prof, skip, copiesNote,
+    bedLine: 'Bed: ' + (pr && pr[0] !== 'custom' ? pr[1].toLowerCase().replace(/(^|[\s/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) + ', ' : '') +
+      S.bed.W.toFixed(0) + ' x ' + S.bed.D.toFixed(0) + ' mm, margin ' + mmTxt(S.bed.margin) + ' mm, part gap ' + mmTxt(S.bed.gap) + ' mm.'});
+}
+let busy = false;
+const dropNote = n => n ? ' ' + n.toLocaleString('en-US') + ' zero-area triangle' + (n === 1 ? ' was' : 's were') + ' dropped (they collapse when vertices are welded).' : '';
+async function exportZip(){
+  if (busy || !freshOK()) return; busy = true; renderOutButtons(); renderPanel('out', renderOut);
+  try {
+    const plates = R.plates, md = mdText(), folder = C.safeFile(S.build + '_' + themeKey()), ents = [];   // snapshot: edits during the export do not mix in
+    let dropped = 0;
+    for (const p of plates){ const r = await C.build3MF(p.objs, p.hex, p.title); dropped += r.dropped; ents.push({name: folder + '/' + p.file, data: r.bytes, store: true}); }
+    ents.push({name: folder + '/PRINT_SETTINGS.md', data: md});
+    download(await C.zip(ents), folder + '.zip', 'application/zip');
+    flash(dropped ? 'w' : 'g', 'Saved ' + folder + '.zip: ' + plates.length + ' plates and PRINT_SETTINGS.md.' + dropNote(dropped));
+  } catch (e){ flash('e', 'Export failed: ' + e.message); }
+  busy = false; renderOutButtons(); renderPanel('out', renderOut);
+}
+async function exportPlate(i){
+  if (busy || !freshOK() || !R.plates[i]) return; busy = true; renderOutButtons(); renderPanel('out', renderOut);
+  try {
+    const p = R.plates[i], r = await C.build3MF(p.objs, p.hex, p.title);
+    download(r.bytes, p.file, 'model/3mf');
+    if (r.dropped) flash('w', 'Saved ' + p.file + '.' + dropNote(r.dropped));
+  } catch (e){ flash('e', 'Export failed: ' + e.message); }
+  busy = false; renderOutButtons(); renderPanel('out', renderOut);
+}
+function exportMD(){
+  if (busy || !freshOK()) return;
+  download(new TextEncoder().encode(mdText()), 'PRINT_SETTINGS.md', 'text/markdown');
+}
+
+/* a picture of the robot as it looks now: drawn in this page onto a canvas, saved as a PNG; nothing is sent anywhere */
+function savePicture(){
+  if (!gl || S.view !== 'robot'){ flash('w', 'The 3D view is off in this browser, so there is no picture to save.'); return; }
+  draw3D();   // same task as drawImage: the WebGL frame is still there
+  const W = cv.width, Hh = cv.height, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const x = c.getContext('2d'); if (!x || !W || !Hh) return;
+  const gr = x.createRadialGradient(W / 2, Hh / 2, 0, W / 2, Hh / 2, Math.max(W, Hh) * 0.62);
+  gr.addColorStop(0, '#5a554b'); gr.addColorStop(0.5, '#2f2c27'); gr.addColorStop(1, '#141312');
+  x.fillStyle = gr; x.fillRect(0, 0, W, Hh);
+  x.drawImage(cv, 0, 0);
+  const u = Math.max(12, Math.round(W / 60));
+  x.textBaseline = 'top'; x.fillStyle = '#c9a45c'; x.font = 'italic 800 ' + (u * 1.5) + 'px Bahnschrift, "Arial Narrow", sans-serif'; x.fillText('GANTREL', u, u);
+  x.fillStyle = '#ece6d8'; x.font = u + 'px ui-monospace, Consolas, Menlo, monospace'; x.fillText(clip(themeName(), 70), u, u * 3);
+  c.toBlob(b => {
+    if (!b){ flash('e', 'The picture could not be made.'); return; }
+    b.arrayBuffer().then(buf => download(new Uint8Array(buf), 'GANTREL_' + themeKey() + '.png', 'image/png'));
+  }, 'image/png');
+}
+
+/* ---------- small builders ---------- */
+function grp(title, ...kids){ return h('div', {class: 'grp'}, h('div', {class: 't', text: title}), ...kids); }
+function seg(opts, cur, on){
+  return h('div', {class: 'seg'}, opts.map(([v, t]) => h('button', {class: v === cur ? 'on' : '', text: t, onclick: () => on(v)})));
+}
+function field(label, input, hint){ return h('label', {class: 'f'}, label, input, hint ? h('span', {class: 'mm', text: hint}) : null); }
+function numIn(val, step, onv, bad){
+  return h('input', {type: 'number', step, value: String(val), class: bad ? 'badin' : '', oninput: e => { onv(parseFloat(e.target.value)); later(); }});
+}
+function flash(level, text){   // notices about one action; they clear themselves so they do not go stale
+  const e = [level, text]; flash.list.push(e); if (flash.list.length > 4) flash.list.shift(); renderMsgs();
+  setTimeout(() => { const i = flash.list.indexOf(e); if (i >= 0){ flash.list.splice(i, 1); renderMsgs(); } }, level === 'e' ? 30000 : 12000);
+}
+flash.list = [];
+
+function renderMsgs(){
+  const t = $('toasts'); t.replaceChildren();
+  for (const [l, x] of flash.list) t.append(h('div', {class: 'msg ' + l, text: x}));
+  const box = $('msgs'); box.replaceChildren();
+  for (const [l, x] of R.msgs || []) box.append(h('div', {class: 'msg ' + l, text: x}));
+}
+
+/* ============================================================
+   CUSTOMIZER  (the main screen)
+   ============================================================ */
+/* small side view of the robot for a style card, drawn with SVG DOM calls; every color is a checked #RRGGBB */
+function glyph(cols){
+  const hx = g => { const v = own(CFG.parts, g) && own(cols, g) ? hexOf(CFG.parts[g].material, cols[g]) : '#808080'; return C.HEX_RE.test(v) ? v : '#808080'; };
+  const s = svgEl('svg', {viewBox: '0 0 64 53', class: 'gly', 'aria-hidden': 'true'});
+  const fill = (tag, a, g) => { const e = svgEl(tag, a); e.setAttribute('fill', g.charAt(0) === '#' ? g : hx(g)); e.setAttribute('class', 'f'); s.append(e); };
+  const line = (x1, y1, x2, y2, w, g) => s.append(svgEl('line', {x1, y1, x2, y2, stroke: hx(g), 'stroke-width': w, 'stroke-linecap': 'round'}));
+  fill('polygon', {points: '18,11 40,11 38,5 34,3 22,3 19,5'}, 'shell');
+  fill('rect', {x: 13, y: 11, width: 32, height: 2.2}, 'deck');
+  fill('rect', {x: 13, y: 8.8, width: 3.4, height: 2.2}, 'fuse');
+  fill('circle', {cx: 42.5, cy: 9.9, r: 1.3}, 'mag');
+  fill('rect', {x: 14, y: 13.2, width: 30, height: 20, rx: 2.5}, 'side');
+  fill('rect', {x: 41, y: 15, width: 3, height: 16.4}, 'base');
+  fill('rect', {x: 44, y: 15, width: 1.7, height: 16.4}, 'ccov');
+  fill('rect', {x: 16, y: 33.2, width: 26, height: 1.7}, 'bottom');
+  fill('circle', {cx: 26, cy: 24, r: 5.2}, 'motor');
+  line(19, 29, 37, 43, 1.7, 'rod');
+  line(44, 38, 25, 41, 5, 'calf');
+  line(26, 24, 44, 38, 6.4, 'thigh');
+  line(26, 24, 44, 38, 2.6, 'tcov');
+  fill('circle', {cx: 25, cy: 41, r: 11.2}, '#131315');
+  fill('circle', {cx: 25, cy: 41, r: 8.2}, 'hub');
+  s.append(svgEl('circle', {cx: 25, cy: 41, r: 5.6, fill: 'none', stroke: hx('ring'), 'stroke-width': 2.2}));
+  return s;
+}
+function card(kind, k){
+  const t = CFG[kind][k], cur = R.colors || {}, cols = Object.assign({}, cur);
+  for (const g of Object.keys(t.colors)) if (own(CFG.parts, g)) cols[g] = t.colors[g];
+  const on = Object.keys(t.colors).every(g => cur[g] === t.colors[g]);
+  return h('button', {class: 'card' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', title: t.idea ? t.name + ': ' + t.idea : t.name,
+    onclick: () => applyCard(kind, k)}, h('span', {class: 'ci'}, glyph(cols), h('span', {class: 'cn', text: t.name})));
+}
+function renderCards(){
+  for (const [id, kind] of [['cardsS', 'structural'], ['cardsA', 'accent']]){
+    const box = $(id), a = document.activeElement, idx = a && box.contains(a) ? [...box.children].indexOf(a.closest('.card')) : -1;
+    box.replaceChildren(...Object.keys(CFG[kind]).map(k => card(kind, k)));
+    if (idx >= 0 && box.children[idx]) box.children[idx].focus();
+  }
+}
+/* a style card paints its own set of parts; in a custom design the other parts keep their colors */
+function applyCard(kind, k){
+  if (!own(CFG[kind], k)) return;
+  if (kind === 'structural') S.sk = k; else S.ak = k;
+  if (S.useCustom && S.custom){
+    const t = CFG[kind][k].colors;
+    for (const g of Object.keys(t)) if (own(S.custom.colors, g)) S.custom.colors[g] = t[g];
+  }
+  savePrefs(); recompute();
+}
+function shuffle(){
+  const pickKey = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
+  S.sk = pickKey(CFG.structural); S.ak = pickKey(CFG.accent); S.useCustom = false; S.addOpen = false;
+  savePrefs(); recompute();
+}
+function setPartColor(g, c){
+  if (!own(CFG.parts, g)) return;
+  const m = CFG.parts[g].material;
+  if (!C.colorNameOK(c) || !own(pal()[m], c)) return;
+  if (!S.useCustom || !S.custom) startCustom();
+  if (!S.custom) return;
+  S.custom.colors[g] = c; savePrefs(); recompute();
+}
+function addColor(g, name, hex){
+  if (!own(CFG.parts, g)) return;
+  const m = CFG.parts[g].material, c = String(name).trim().toLowerCase(), hx = String(hex).toUpperCase();
+  if (!C.CNAME_RE.test(c)){ flash('e', 'Color names: 1-20 lowercase letters, digits or -.'); return; }
+  if (!C.colorNameOK(c)){ flash('e', c + ' is a reserved name; pick another color name.'); return; }
+  if (!C.HEX_RE.test(hx)){ flash('e', 'Color must be #RRGGBB.'); return; }
+  if (!MATS.includes(m)) return;
+  if (own(pal()[m], c)){ flash('e', 'There is already a color named ' + c + ' for this part.'); return; }
+  if (!S.useCustom || !S.custom) startCustom();
+  const t = S.custom; if (!t) return;
+  if (!own(t.palette, m)) t.palette[m] = Object.create(null);
+  if (Object.keys(t.palette[m]).length >= C.LIMITS.colorsPerMaterial){ flash('e', 'Up to ' + C.LIMITS.colorsPerMaterial + ' extra colors per material.'); return; }
+  t.palette[m][c] = hx; t.colors[g] = c; S.addOpen = false; savePrefs(); recompute();
+}
+function removeColor(m, c){
+  const t = S.custom; if (!t || !own(t.palette, m) || !own(t.palette[m], c)) return;
+  if (GROUPS.some(g => CFG.parts[g].material === m && t.colors[g] === c)){ flash('e', c + ' is still used by a part. Give that part another color first.'); return; }
+  delete t.palette[m][c]; savePrefs(); recompute();
+}
+function setCover(v){ S.cover = v === 'clear' ? 'clear' : 'shell'; savePrefs(); recompute(); }
+function selectPart(g){
+  S.sel = g && own(CFG.parts, g) ? g : null; S.addOpen = false; selT = performance.now();
+  renderTray(); renderPartChips(); kick();
+}
+function setHover(g){ if (S.hover === g) return; S.hover = g; kick(); }
+function renderPartChips(){
+  const box = $('pchips'), cols = R.colors || {}; box.replaceChildren();
+  for (const g of GROUPS){
+    const glass = g === 'shell' && S.cover === 'clear';
+    box.append(h('button', {class: 'pchip' + (S.sel === g ? ' on' : ''), title: 'Recolor: ' + friendly(g), onclick: () => selectPart(S.sel === g ? null : g),
+      onpointerenter: () => setHover(g), onpointerleave: () => setHover(null)},
+      glass ? h('span', {class: 'sw'}) : sw(hexOf(CFG.parts[g].material, own(cols, g) ? cols[g] : '')), glass ? 'Clear top cover' : friendly(g)));
+  }
+  for (const b of $('coverSeg').children) b.classList.toggle('on', b.dataset.c === S.cover);
+}
+function renderTray(){
+  const el = $('tray'); el.replaceChildren(); el.classList.toggle('hide', !S.sel);
+  if (!S.sel) return;
+  const g = S.sel, m = CFG.parts[g].material, pl = pal(), cur = R.colors ? R.colors[g] : '', isShell = g === 'shell', glass = isShell && S.cover === 'clear';
+  const extra = S.custom && own(S.custom.palette, m) ? S.custom.palette[m] : null;
+  const big = hex => { const s = h('span', {class: 'big'}); if (C.HEX_RE.test(hex)) s.style.background = hex; return s; };
+  el.append(h('div', {class: 'trh'},
+    h('div', {class: 'trn', text: glass ? 'Clear top cover' : friendly(g)}),
+    h('div', {class: 'trm', text: glass ? 'Pick a tint' : 'Pick a color · printed in ' + m}),
+    glass ? null : h('button', {class: 'btn sm', text: S.addOpen ? 'CANCEL' : '+ ADD A COLOR', onclick: () => { S.addOpen = !S.addOpen; renderTray(); }}),
+    h('button', {class: 'btn sm go', text: 'DONE', onclick: () => selectPart(null)})));
+  if (isShell) el.append(seg([['shell', 'PRINTED TOP SHELL'], ['clear', 'CLEAR COVER (CONCEPT)']], S.cover, setCover));
+  if (glass){
+    el.append(h('div', {class: 'ccs'}, Object.keys(TINTS).map(k => {
+      const t = TINTS[k], s = h('span', {class: 'big'});
+      s.style.background = 'rgba(' + Math.round(t[0] * 255) + ',' + Math.round(t[1] * 255) + ',' + Math.round(t[2] * 255) + ',' + Math.min(1, t[3] * 2 + 0.1) + ')';
+      return h('div', {class: 'cc'}, h('button', {class: 'cchip' + (k === S.tint ? ' on' : ''), onclick: () => { S.tint = k; savePrefs(); renderTray(); kick(); }}, s, h('span', {text: k})));
+    })));
+    el.append(h('div', {class: 'info', text: COVER_NOTE}));
+    return;
+  }
+  el.append(h('div', {class: 'ccs'}, Object.keys(pl[m]).map(c => h('div', {class: 'cc'},
+    h('button', {class: 'cchip' + (c === cur ? ' on' : ''), onclick: () => setPartColor(g, c)}, big(pl[m][c]), h('span', {text: c})),
+    extra && own(extra, c) ? h('button', {class: 'cx', title: 'Remove this color', text: '×', onclick: () => removeColor(m, c)}) : null))));
+  if (S.addOpen){
+    const cName = h('input', {placeholder: 'e.g. purple', maxlength: '20'}), cHex = h('input', {type: 'color', value: '#7a3fa0'});
+    el.append(h('div', {class: 'addrow'}, field('NAME YOUR COLOR', cName), field('PICK IT', cHex),
+      h('button', {class: 'btn go', text: 'ADD AND USE', onclick: () => addColor(g, cName.value, cHex.value)})));
+  }
+}
+function renderTitle(){
+  const cu = S.useCustom && !!S.custom, n = $('designName');
+  $('kick').textContent = cu ? 'YOUR OWN DESIGN · NAME IT' : 'YOUR ROBOT';
+  $('tName').classList.toggle('hide', cu); n.classList.toggle('hide', !cu); $('bReset').classList.toggle('hide', !cu);
+  if (cu){ if (document.activeElement !== n){ n.value = S.custom.name; n.classList.remove('badin'); } }
+  else { $('tS').textContent = CFG.structural[S.sk].name; $('tA').textContent = '+ ' + CFG.accent[S.ak].name; }
+  $('idea').textContent = cu ? 'Tap a part, pick a color. The style cards still work: each one repaints its own set of parts.'
+    : cap(CFG.structural[S.sk].idea || '') + (CFG.accent[S.ak].idea ? '. ' + cap(CFG.accent[S.ak].idea) : '');
+  $('bSpin').classList.toggle('on', S.spin); $('bExplode').classList.toggle('on', S.explode);
+}
+function startCustom(){
+  let colors; try { colors = C.themeColors(CFG, S.sk, S.ak); } catch (e){ return; }
+  S.custom = {name: (CFG.structural[S.sk].name + ' ' + CFG.accent[S.ak].name).replace(/[^A-Za-z0-9 _.,'()+-]/g, '').slice(0, 40) || 'My Theme',
+    colors: Object.assign({}, colors), palette: S.custom ? S.custom.palette : Object.create(null)};
+  S.useCustom = true; savePrefs();
+}
+function saveTheme(){
+  // same start as the plate exports: no pending debounce, fresh state; the theme itself is valid only if it passes validateTheme
+  // (it does not need loaded STLs, so R.ok does not gate it)
+  clearTimeout(rcT); rcT = 0; recompute();
+  let t = S.custom;
+  if (!S.useCustom || !t){ try { t = {name: CFG.structural[S.sk].name + ' ' + CFG.accent[S.ak].name, colors: C.themeColors(CFG, S.sk, S.ak), palette: {}}; } catch (e){ return; } }
+  const json = C.themeToJSON(t);
+  try { C.validateTheme(json, CFG); } catch (e){ flash('e', 'Design not saved: ' + e.message); return; }
+  download(new TextEncoder().encode(json), 'GANTREL_design_' + t.name.replace(/[^A-Za-z0-9]+/g, '_') + '.json', 'application/json');
+}
+async function loadTheme(file){
+  if (!file) return;
+  if (file.size > C.LIMITS.themeBytes){ flash('e', 'That design file is larger than ' + C.LIMITS.themeBytes / 1024 + ' KB.'); return; }
+  try { S.custom = C.validateTheme(await file.text(), CFG); S.useCustom = true; savePrefs(); flash('g', 'Opened your design ' + S.custom.name + '.'); setMode('design'); recompute(); }
+  catch (e){ flash('e', 'That file is not a design this app can open: ' + e.message); }
+}
+
+/* ============================================================
+   PRINT FILES  (secondary: one step back from the customizer)
+   ============================================================ */
+const TABS = [
+  ['files', 'FILES', 'Advanced: load your own STL part files. Nothing is uploaded; files stay in this browser tab.'],
+  ['parts', 'PARTS', 'Tick what is already printed. Set copies for spares.'],
+  ['bed', 'BED', 'Bed size, usable area and part spacing for packing the plates.'],
+  ['print', 'PRINT', 'Print profile per material and spool per color.'],
+  ['out', 'OUT', 'Build number, plates, filament use and downloads.']];
+const P = {};
+function buildTabs(){
+  for (const [k, label] of TABS){
+    const b = h('button', {text: label, onclick: () => { S.panel = k; showPanel(); }}); b.dataset.v = k; $('tabs').append(b);
+    P[k] = h('div', {class: 'panel'}); $('panels').append(P[k]);
+  }
+  $('tabs').append(h('span', {class: 'tsub', id: 'tabSub'}));
+}
+function showPanel(){
+  for (const b of $('tabs').children) if (b.dataset.v) b.classList.toggle('on', b.dataset.v === S.panel);
+  for (const k of Object.keys(P)) P[k].classList.toggle('hide', k !== S.panel);
+  $('tabSub').textContent = TABS.find(r => r[0] === S.panel)[2];
+}
+function setMode(m){
+  S.mode = m === 'shop' ? 'shop' : 'design';
+  const shop = S.mode === 'shop';
+  $('app').className = S.mode;
+  $('toShop').classList.toggle('hide', shop); $('toDesign').classList.toggle('hide', !shop);
+  $('tip').classList.add('hide'); S.hover = null;
+  setView(shop ? S.shopView : 'robot');
+  renderAll();
+}
+
+function renderFiles(){
+  const el = P.files; el.replaceChildren();
+  el.append(h('div', {class: 'tgl'},
+    h('button', {class: 'btn', text: 'CHOOSE STL FILES', onclick: () => $('fileIn').click()}),
+    h('button', {class: 'btn', text: 'CHOOSE FOLDER', onclick: () => $('dirIn').click()}),
+    h('button', {class: 'btn danger', text: 'CLEAR ALL', disabled: !S.files.length, onclick: () => { S.files = []; totalBytes = 0; totalTris = 0; recompute(); }})));
+  el.append(h('div', {class: 'note', text: 'Or drop STL files or a whole folder anywhere on the page. Files are matched to part groups by name ' +
+    '(case, spaces, underscores and hyphens ignored; a different build number of the same part also matches; FAILED and SUPERSEDED builds are only used if you assign them).'}));
+  const st = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'EXPECTED FILE'}), h('th', {text: 'USED BY'}), h('th', {text: 'LOADED'})));
+  for (const s of SLOTS){
+    const f = S.files.find(x => x.slot === s.base && x.tri);
+    const allSkip = s.groups.every(skipped);
+    const subs = s.subs.size ? ' (split: ' + [...s.subs].join(' + ') + ')' : '';
+    st.append(h('tr', null, h('td', {text: s.base}), h('td', {class: 'tmu', text: s.groups.join(', ') + subs}),
+      h('td', f ? {class: f.splitErr ? 'tbad' : 'tok', text: f.splitErr ? 'SPLIT FAILED' : clip(f.name, 60)} : {class: allSkip ? 'tmu' : 'tbad', text: allSkip ? 'PRINTED' : 'MISSING'})));
+  }
+  el.append(grp('PART FILES', st));
+  const ft = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'YOUR FILE'}), h('th', {text: 'ASSIGN TO'}), h('th', {text: ''})));
+  for (const f of S.files){
+    const sel = h('select', {disabled: !f.tri, onchange: e => assignFile(f.id, e.target.value)},
+      h('option', {value: '', text: '— not used —'}), SLOTS.map(s => h('option', {value: s.base, text: s.base, selected: f.slot === s.base})));
+    const info = f.err ? h('div', {class: 'tbad sub', text: 'REJECTED: ' + f.err})
+      : h('div', {class: 'sub', text: (f.size / 1024).toFixed(0) + ' KB · ' + f.fmt.toUpperCase() + ' · ' + f.n.toLocaleString() + ' TRIANGLES' + (f.hint ? ' · ' + f.hint : '')});
+    ft.append(h('tr', null, h('td', null, h('div', {class: f.slot ? 'tok' : f.err ? 'tbad' : 'twn', text: clip(f.name, 90)}), info),
+      h('td', null, sel), h('td', null, h('button', {class: 'btn sm danger', text: '×', title: 'Remove', onclick: () => removeFile(f.id)}))));
+  }
+  el.append(grp('LOADED FILES (' + S.files.length + ')', S.files.length ? ft : h('div', {class: 'sub', text: 'None yet.'})));
+}
+
+function renderParts(){
+  const el = P.parts; el.replaceChildren();
+  const tb = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'PRINTED'}), h('th', {text: 'PART GROUP'}), h('th', {text: 'COLOR'}), h('th', {text: 'COPIES'}), h('th', {text: 'SIZE'}), h('th', {text: 'GRAMS'})));
+  for (const g of GROUPS){
+    const p = CFG.parts[g], c = R.colors ? R.colors[g] : '', t = geom(p.files[0]);
+    let size = '—', grams = '—';
+    if (t){
+      const b = C.bounds(t); size = [0, 1, 2].map(k => fmtLen(b.hi[k] - b.lo[k], 0)).join(' × ');
+      const n = S.copies[g]; let gr = 0;
+      C.itemSpecs(p, n).forEach(sp => { const x = geom(sp); if (x) gr += C.volumeMM3(x) / 1000 * spoolOf(p.material, c).rho; });
+      grams = gr.toFixed(1);
+    }
+    const chk = h('input', {type: 'checkbox', checked: S.skip.has(g), onchange: e => { if (e.target.checked) S.skip.add(g); else S.skip.delete(g); recompute(); }});
+    const cp = h('input', {type: 'number', min: '0', max: String(C.LIMITS.maxCopies), step: '1', value: String(S.copies[g]), onchange: e => {
+      const v = Math.round(+e.target.value); S.copies[g] = Number.isFinite(v) ? Math.max(0, Math.min(C.LIMITS.maxCopies, v)) : p.files.length; recompute(); }});
+    tb.append(h('tr', {class: skipped(g) ? 'tmu' : ''}, h('td', null, chk),
+      h('td', null, h('div', {text: p.label}), h('div', {class: 'sub', text: p.material + (p.one_per_plate ? ' · ONE PER PLATE' : '') + ' · DEFAULT ' + p.files.length})),
+      h('td', null, c ? sw(hexOf(p.material, c)) : null, c), h('td', null, cp), h('td', {class: 'n', text: size}), h('td', {class: 'n', text: grams})));
+  }
+  el.append(grp('PART GROUPS', tb));
+  el.append(h('div', {class: 'note', text: 'COPIES repeats the group\'s files in order (L, R, L, ...); use it for spares such as extra magnet holders. 0 copies is the same as PRINTED. Sizes are as loaded, ' + (S.unit === 'in' ? 'inches' : 'millimeters') + '.'}));
+}
+
+const U = () => S.unit === 'in' ? 25.4 : 1;
+function fmtLen(mm, d){ return S.unit === 'in' ? (mm / 25.4).toFixed(d === 0 ? 2 : 3) : mm.toFixed(d === undefined ? 1 : d); }
+function renderBed(){
+  const el = P.bed; el.replaceChildren();
+  const un = S.unit === 'in' ? 'IN' : 'MM';
+  const pre = h('select', {onchange: e => { const p = PRESETS.find(x => x[0] === e.target.value); S.bed.preset = p[0]; if (p[2]){ S.bed.W = p[2]; S.bed.D = p[3]; } renderBed(); recompute(); }},
+    PRESETS.map(p => h('option', {value: p[0], text: p[2] ? p[1] + ' · ' + p[2] + ' × ' + p[3] : p[1], selected: p[0] === S.bed.preset})));
+  const inp = (key, step) => numIn(+(S.bed[key] / U()).toFixed(3), step, v => { S.bed[key] = v * U(); if (key === 'W' || key === 'D') S.bed.preset = 'custom'; });
+  const A = areaOf();
+  el.append(grp('UNITS', seg([['mm', 'MILLIMETERS'], ['in', 'INCHES']], S.unit, v => { S.unit = v; renderAll(); uploadScene(); })));
+  el.append(grp('PRINTER', field('BED PRESET', pre),
+    h('div', {class: 'row'}, field('BED WIDTH (X)', inp('W', S.unit === 'in' ? 0.1 : 1), un), field('BED DEPTH (Y)', inp('D', S.unit === 'in' ? 0.1 : 1), un))));
+  el.append(grp('LAYOUT', h('div', {class: 'row'}, field('EDGE MARGIN', inp('margin', S.unit === 'in' ? 0.05 : 1), un + ' EACH SIDE'), field('PART GAP', inp('gap', S.unit === 'in' ? 0.05 : 1), un)),
+    h('div', {class: 'note', text: 'Usable area ' + fmtLen(A.w) + ' × ' + fmtLen(A.h) + ' ' + un + ', centered at (' + fmtLen(A.cx) + ', ' + fmtLen(A.cy) + '). ' +
+      'theme_tool.py uses 200 × 200 mm centered at (110, 110): the FlashForge preset with a 10 mm margin. 3MF files are always written in millimeters.'})));
+}
+
+function renderPrint(){
+  const el = P.print; el.replaceChildren();
+  for (const m of MATS){
+    const p = S.prof[m], d = CFG.print_profiles[m];
+    const fan = h('input', {value: p.fan, maxlength: '12', oninput: e => { p.fan = e.target.value.trim(); later(); }});
+    el.append(grp(m + ' PROFILE',
+      h('div', {class: 'row'}, field('NOZZLE', numIn(p.nozzle, 1, v => { p.nozzle = v; }), 'C'), field('BED', numIn(p.bed, 1, v => { p.bed = v; }), 'C')),
+      h('div', {class: 'row'}, field('PART FAN', fan, 'E.G. 30-50 %'), field('MAX SPEED', numIn(p.speed, 5, v => { p.speed = v; }), 'MM/S')),
+      h('div', {class: 'sub', text: 'Start from "' + d.profile + '". ' + cap(d.chamber) + '. ' + cap(d.notes || '')}),
+      h('div', {class: 'tgl'}, h('button', {class: 'btn sm', text: 'DEFAULTS', onclick: () => {
+        S.prof[m] = {nozzle: d.nozzle_c, bed: d.bed_c, fan: d.part_fan, speed: d.max_speed_mm_s}; renderAll(); later(); }}))));
+  }
+  const tb = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'FILAMENT'}), h('th', {text: 'SPOOL G'}), h('th', {text: 'G/CM3'})));
+  const pl = pal();
+  for (const m of MATS) for (const c of Object.keys(pl[m])){
+    const s = spoolOf(m, c);
+    tb.append(h('tr', null, h('td', null, sw(pl[m][c]), m + ' ' + c),
+      h('td', null, h('input', {type: 'number', min: '0', step: '50', value: String(s.g), onchange: e => { s.g = parseFloat(e.target.value); recompute(); }})),
+      h('td', null, h('input', {type: 'number', min: '0.5', step: '0.01', value: String(s.rho), onchange: e => { s.rho = parseFloat(e.target.value); recompute(); }}))));
+  }
+  el.append(grp('SPOOLS', tb, h('div', {class: 'note', text: 'Spool size 0 means no limit. The spool check refuses a theme that needs more than one spool of a color (estimate + 15 % waste).'})));
+}
+
+function renderOut(){
+  const el = P.out; el.replaceChildren();
+  const bi = h('input', {value: S.build, maxlength: '16', class: buildOK(S.build) ? '' : 'badin', oninput: e => {
+    S.build = e.target.value.trim(); $('buildNo').value = S.build; e.target.classList.toggle('badin', !buildOK(S.build)); later(); }});
+  el.append(grp('BUILD', field('BUILD NUMBER', bi, 'YYYY-MM-DD.N')));
+  const tools = h('div', {class: 'tgl'}, h('button', {class: 'btn', text: 'DOWNLOAD ZIP', disabled: !R.ok || busy, onclick: exportZip}),
+    h('button', {class: 'btn', text: 'DOWNLOAD PRINT_SETTINGS.MD', disabled: !R.ok || busy, onclick: exportMD}));
+  el.append(tools);
+  const pt = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'PLATE'}), h('th', {text: 'PARTS'}), h('th', {text: 'G'}), h('th', {text: ''})));
+  R.plates.forEach((p, i) => {
+    pt.append(h('tr', {class: 'click' + (S.plate === i ? ' sel' : ''), onclick: () => { S.plate = S.plate === i ? -1 : i; renderAll(); uploadScene(); }},
+      h('td', null, h('div', null, sw(p.hex), 'P' + pad2(p.n)), h('div', {class: 'sub', text: p.m + ' ' + p.c})),
+      h('td', null, h('div', {text: p.objs.map(o => o.label).join(', ')}), h('div', {class: 'sub', text: p.file})),
+      h('td', {class: 'n', text: p.grams.toFixed(1)}),
+      h('td', null, h('button', {class: 'btn sm', text: '3MF', disabled: !R.ok || busy, onclick: e => { e.stopPropagation(); exportPlate(i); }}))));
+  });
+  el.append(grp('PLATES (' + R.plates.length + ')', R.plates.length ? pt : h('div', {class: 'sub', text: 'No plates yet.'})));
+  const ut = h('table', {class: 'lst'}, h('tr', null, h('th', {text: 'FILAMENT'}), h('th', {text: 'GRAMS'}), h('th', {text: '+15 %'}), h('th', {text: 'SPOOL'}), h('th', {text: ''})));
+  for (const u of R.use){
+    const cap = spoolOf(u.m, u.c).g, over = cap && u.grams * 1.15 > cap;
+    ut.append(h('tr', null, h('td', null, sw(hexOf(u.m, u.c)), u.m + ' ' + u.c), h('td', {class: 'n', text: u.grams.toFixed(0)}),
+      h('td', {class: 'n', text: (u.grams * 1.15).toFixed(0)}), h('td', {class: 'n', text: cap ? cap + ' g' : 'NO LIMIT'}),
+      h('td', {class: over ? 'tbad' : 'tok', text: over ? 'OVER' : cap ? ((u.grams * 1.15) / cap * 100).toFixed(0) + ' %' : 'OK'})));
+  }
+  el.append(grp('SPOOL USE (100 % INFILL ESTIMATE)', R.use.length ? ut : h('div', {class: 'sub', text: 'Nothing loaded yet.'})));
+}
+function renderOutButtons(){
+  $('btnZip').disabled = !R.ok || busy; $('btnPlate').disabled = !R.ok || busy || S.plate < 0;
+  $('outHint').textContent = busy ? 'WRITING...' : !R.ok ? 'EXPORT BLOCKED: SEE MESSAGES' : S.plate < 0 ? 'PICK A PLATE FOR A SINGLE 3MF' : 'P' + pad2(S.plate + 1) + ' SELECTED';
+}
+/* a panel is not rebuilt while the user is typing in it; it catches up when focus leaves.
+   Selects, checkboxes and buttons do rebuild at once (their result must show), and keep keyboard focus. */
+function renderPanel(k, fn){
+  const a = document.activeElement, inside = !!a && P[k].contains(a), Q = 'select,input,button';
+  if (inside && a.tagName === 'INPUT' && a.type !== 'checkbox'){ renderPanel.stale = true; return; }
+  const idx = inside ? [...P[k].querySelectorAll(Q)].indexOf(a) : -1;
+  fn();
+  if (idx >= 0){ const b = P[k].querySelectorAll(Q)[idx]; if (b && b.tagName === a.tagName && !b.disabled) b.focus(); }
+}
+function renderHeader(){
+  const b = $('buildNo'); if (document.activeElement !== b) b.value = S.build; b.classList.toggle('badin', !buildOK(S.build));
+}
+function renderFoot(){
+  const f = $('foot'); f.replaceChildren();
+  const loaded = SLOTS.filter(s => S.files.some(x => x.slot === s.base && x.tri)).length;
+  const chip = (t, cls) => h('span', {class: 'chip' + (cls ? ' ' + cls : ''), text: t});
+  f.append(chip(themeName().toUpperCase()), chip(loaded + ' / ' + SLOTS.length + ' FILES', loaded === SLOTS.length ? 'ok' : ''),
+    chip(R.plates.length + ' PLATES'), chip(R.use.reduce((s, u) => s + u.grams, 0).toFixed(0) + ' G TOTAL'),
+    chip(R.ok ? 'READY' : 'NOT READY', R.ok ? 'ok' : 'bad'), chip('BED ' + fmtLen(S.bed.W, 0) + ' × ' + fmtLen(S.bed.D, 0) + (S.unit === 'in' ? ' IN' : ' MM')));
+  if (S.plate >= 0 && R.plates[S.plate]){ const p = R.plates[S.plate]; f.append(chip('P' + pad2(p.n) + ' ' + p.m + ' ' + p.c + ' · ' + p.grams.toFixed(1) + ' G')); }
+}
+function renderPlateSel(){
+  const s = $('plateSel'); s.replaceChildren(h('option', {value: '-1', text: 'ALL PLATES', selected: S.plate < 0}));
+  R.plates.forEach((p, i) => s.append(h('option', {value: String(i), text: 'P' + pad2(p.n) + ' · ' + p.m + ' ' + p.c, selected: S.plate === i})));
+}
+function renderAll(){
+  renderMsgs(); renderHeader(); renderTitle(); renderCards(); renderPartChips(); renderTray();
+  renderPanel('files', renderFiles); renderPanel('parts', renderParts);
+  renderPanel('bed', renderBed); renderPanel('print', renderPrint); renderPanel('out', renderOut);
+  renderOutButtons(); renderFoot(); renderPlateSel();
+  const e = $('empty');
+  e.textContent = R.plates.length ? '' : GROUPS.every(skipped) ? 'EVERY PART GROUP IS MARKED PRINTED: NOTHING TO PLATE. UNTICK A GROUP IN PARTS TO EXPORT IT.'
+    : S.files.some(f => f.tri) ? 'NO PLATES YET: SEE THE MESSAGES BELOW.'
+    : 'NO PART FILES LOADED. GANTREL SHIPS WITHOUT PART GEOMETRY: LOAD YOUR OWN STL FILES IN THE FILES TAB BELOW, OR DROP THEM HERE.';
+  e.classList.toggle('hide', S.mode !== 'shop' || R.plates.length > 0);
+}
+
+/* ============================================================
+   VIEWS: the robot (customizer), plate layout (print files)
+   ============================================================ */
+function layout(){
+  const show = S.plate >= 0 && R.plates[S.plate] ? [S.plate] : R.plates.map((_, i) => i);
+  const cols = Math.max(1, Math.ceil(Math.sqrt(show.length))), W = S.bed.W, D = S.bed.D, gap = Math.max(20, W * 0.12);
+  return show.map((pi, j) => ({pi, ox: (j % cols) * (W + gap), oy: -Math.floor(j / cols) * (D + gap)}));
+}
+const rgb = hx => [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255);
+
+/* ---------- WebGL 3D ---------- */
+const cv = $('gl');
+const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+let gl = null, prog = null, UL = null, OBJ = [], RB = [], FLOOR = null, BEDBUF = null, LINEBUF = null, bedN = 0, lineN = 0;
+const CAM = {robot: {yaw: 0.78, pitch: 0.24, dist: 340, target: [8, 0, 58]}, plate: {yaw: -2.1, pitch: 0.75, dist: 500, target: [110, 110, 0]}};
+const camOf = () => S.view === 'robot' ? CAM.robot : CAM.plate;
+const FOV = 0.62;
+let VIEWCAM = null, EX = 0, SH = 0, selT = 0, raf = 0, lastT = 0;
+const COL = Object.create(null);   // part group -> {cur: [r, g, b], tgt: [r, g, b]} for the color fade
+function initGL(){
+  gl = cv.getContext('webgl', {antialias: true, alpha: true});
+  if (!gl) return false;
+  const vs = 'attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uMVP; uniform vec3 uOff; varying vec3 vN; varying vec3 vP;' +
+    'void main(){ vN=aNrm; vec3 p=aPos+uOff; vP=p; gl_Position=uMVP*vec4(p,1.0); }';
+  const fs = 'precision mediump float; varying vec3 vN; varying vec3 vP; uniform int uFlat; uniform vec3 uCol; uniform float uA; uniform float uSpec; uniform vec3 uEye;' +
+    'void main(){ if (uFlat==1){ gl_FragColor=vec4(uCol*uA,uA); return; }' +
+    ' vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;' +
+    ' vec3 v=normalize(uEye-vP); vec3 l=normalize(vec3(0.45,0.30,0.84));' +
+    ' if (uFlat==2){ float fr=pow(1.0-abs(dot(n,v)),2.2); float s=pow(max(dot(n,normalize(l+v)),0.0),70.0)+0.35*pow(max(dot(n,normalize(vec3(-0.5,0.4,0.7)+v)),0.0),30.0);' +
+    '  float a=clamp(uA+fr*0.5,0.0,1.0); gl_FragColor=vec4(uCol*a+vec3(s),min(1.0,a+s)); return; }' +
+    ' float d=max(dot(n,l),0.0)*0.72+max(dot(n,normalize(vec3(-0.6,-0.5,0.25))),0.0)*0.24+0.24;' +
+    ' float s=pow(max(dot(n,normalize(l+v)),0.0),26.0)*0.32; float rim=pow(1.0-max(dot(n,v),0.0),3.0);' +
+    ' gl_FragColor=vec4(uCol*d+uSpec*(vec3(s)+vec3(0.5,0.44,0.32)*rim*0.42),1.0); }';
+  const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(prog, 0, 'aPos'); gl.bindAttribLocation(prog, 1, 'aNrm');
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){ gl = null; return false; }
+  gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  UL = {}; for (const k of ['uMVP', 'uOff', 'uFlat', 'uCol', 'uA', 'uSpec', 'uEye']) UL[k] = gl.getUniformLocation(prog, k);
+  const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b; };
+  RB = ROBOT.parts.map(p => ({part: p, p: buf(p.pos), n: buf(p.glass ? smoothNormals(p.pos) : flatNormals(p.pos)), count: p.pos.length / 3}));
+  /* floor: turntable rings with tick marks, and a soft shadow made of stacked see-through discs */
+  const ln = [], sh = [], N = 72;
+  for (const r of [86, 112]) for (let i = 0; i < N; i++){ const a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI; ln.push(8 + r * Math.cos(a), r * Math.sin(a), -0.4, 8 + r * Math.cos(b), r * Math.sin(b), -0.4); }
+  for (let i = 0; i < 36; i++){ const a = i / 36 * 2 * Math.PI, r1 = i % 3 ? 107 : 101; ln.push(8 + r1 * Math.cos(a), r1 * Math.sin(a), -0.4, 8 + 112 * Math.cos(a), 112 * Math.sin(a), -0.4); }
+  for (let k = 0; k < 9; k++){ const f = 1 - k * 0.085, rx = 52 * f, ry = 76 * f, z = -0.35 + k * 0.01;
+    for (let i = 0; i < 40; i++){ const a = i / 40 * 2 * Math.PI, b = (i + 1) / 40 * 2 * Math.PI; sh.push(8, 0, z, 8 + rx * Math.cos(a), ry * Math.sin(a), z, 8 + rx * Math.cos(b), ry * Math.sin(b), z); } }
+  const gd = [];
+  for (let k = 0; k < 5; k++){ const r = 112 - k * 20; for (let i = 0; i < N; i++){ const a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI; gd.push(8, 0, -0.5, 8 + r * Math.cos(a), r * Math.sin(a), -0.5, 8 + r * Math.cos(b), r * Math.sin(b), -0.5); } }
+  FLOOR = {l: buf(new Float32Array(ln)), ln: ln.length / 3, s: buf(new Float32Array(sh)), sn: sh.length / 3, g: buf(new Float32Array(gd)), gn: gd.length / 3};
+  return true;
+}
+function m4mul(a, b){ const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+j] * b[i*4+k]; o[i*4+j] = s; } return o; }
+function m4persp(f, ar, n, fa){ const t = 1 / Math.tan(f / 2);
+  return new Float32Array([t/ar,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]); }
+function m4look(e, c, u){
+  const nz = v => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/m, v[1]/m, v[2]/m]; };
+  const cr = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const dt = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const z = nz([e[0]-c[0], e[1]-c[1], e[2]-c[2]]), x = nz(cr(u, z)), y = cr(z, x);
+  return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dt(x,e),-dt(y,e),-dt(z,e),1]);
+}
+function flatNormals(pos){
+  const n = new Float32Array(pos.length);
+  for (let i = 0; i < pos.length; i += 9){
+    const ux = pos[i+3]-pos[i], uy = pos[i+4]-pos[i+1], uz = pos[i+5]-pos[i+2], vx = pos[i+6]-pos[i], vy = pos[i+7]-pos[i+1], vz = pos[i+8]-pos[i+2];
+    let x = uy*vz-uz*vy, y = uz*vx-ux*vz, z = ux*vy-uy*vx; const m = Math.hypot(x, y, z) || 1; x /= m; y /= m; z /= m;
+    for (let k = 0; k < 9; k += 3){ n[i+k] = x; n[i+k+1] = y; n[i+k+2] = z; }
+  }
+  return n;
+}
+function smoothNormals(pos){   // for the clear cover: one normal per welded corner so the highlight runs smooth
+  const f = flatNormals(pos), acc = new Map(), n = new Float32Array(pos.length), key = i => Math.round(pos[i] * 100) + ',' + Math.round(pos[i + 1] * 100) + ',' + Math.round(pos[i + 2] * 100);
+  for (let i = 0; i < pos.length; i += 3){ const k = key(i); let a = acc.get(k); if (!a){ a = [0, 0, 0]; acc.set(k, a); } a[0] += f[i]; a[1] += f[i + 1]; a[2] += f[i + 2]; }
+  for (let i = 0; i < pos.length; i += 3){ const a = acc.get(key(i)), m = Math.hypot(a[0], a[1], a[2]) || 1; n[i] = a[0] / m; n[i + 1] = a[1] / m; n[i + 2] = a[2] / m; }
+  return n;
+}
+function setTargets(){   // robot colors follow the design; they fade over a few frames
+  const cols = R.colors || {};
+  for (const g of GROUPS){
+    const hx = own(cols, g) ? hexOf(CFG.parts[g].material, cols[g]) : '#808080', t = C.HEX_RE.test(hx) ? rgb(hx) : [0.5, 0.5, 0.5];
+    if (!COL[g]) COL[g] = {cur: t.slice(), tgt: t}; else COL[g].tgt = t;
+  }
+}
+function uploadScene(){
+  setTargets(); kick();
+  drawTop();
+  if (!gl) return;
+  for (const o of OBJ){ gl.deleteBuffer(o.p); gl.deleteBuffer(o.n); }
+  OBJ = [];
+  const L = layout(), A = areaOf(), bed = [], lines = [];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z1 = 0;
+  for (const {pi, ox, oy} of L){
+    const p = R.plates[pi], W = S.bed.W, D = S.bed.D;
+    bed.push(ox,oy,0, ox+W,oy,0, ox+W,oy+D,0, ox,oy,0, ox+W,oy+D,0, ox,oy+D,0);
+    const ax = ox + A.cx - A.w/2, ay = oy + A.cy - A.h/2, bx = ax + A.w, by = ay + A.h;
+    lines.push(ax,ay,0.05, bx,ay,0.05, bx,ay,0.05, bx,by,0.05, bx,by,0.05, ax,by,0.05, ax,by,0.05, ax,ay,0.05);
+    x0 = Math.min(x0, ox); x1 = Math.max(x1, ox + W); y0 = Math.min(y0, oy); y1 = Math.max(y1, oy + D);
+    for (const o of p.objs){
+      const pos = new Float32Array(o.tri.length);
+      for (let i = 0; i < pos.length; i += 3){ pos[i] = o.tri[i] + ox; pos[i+1] = o.tri[i+1] + oy; pos[i+2] = o.tri[i+2]; if (pos[i+2] > z1) z1 = pos[i+2]; }
+      const bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+      const bn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bn); gl.bufferData(gl.ARRAY_BUFFER, flatNormals(pos), gl.STATIC_DRAW);
+      OBJ.push({p: bp, n: bn, count: pos.length / 3, col: rgb(p.hex)});
+    }
+  }
+  if (!BEDBUF){ BEDBUF = gl.createBuffer(); LINEBUF = gl.createBuffer(); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, BEDBUF); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bed), gl.STATIC_DRAW); bedN = bed.length / 3;
+  gl.bindBuffer(gl.ARRAY_BUFFER, LINEBUF); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.STATIC_DRAW); lineN = lines.length / 3;
+  if (L.length){
+    const nt = [(x0 + x1) / 2, (y0 + y1) / 2, z1 / 4], R0 = Math.max(x1 - x0, y1 - y0, 60);
+    if (!uploadScene.lastR || Math.abs(R0 - uploadScene.lastR) / uploadScene.lastR > 0.2){ CAM.plate.dist = R0 * 2.1; uploadScene.lastR = R0; }
+    CAM.plate.target = nt;
+  }
+  draw3D();
+}
+function draw3D(){
+  if (!gl || S.view === 'top') return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, hh = cv.clientHeight;
+  if (!w || !hh) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); }
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const c = camOf(), rb = S.view === 'robot', yaw = c.yaw, pitch = c.pitch;
+  const target = rb ? [c.target[0], c.target[1], c.target[2] - 27 * SH] : c.target;   // the robot moves up while the color tray is open
+  const d = c.dist * (rb ? 1 + 0.2 * SH + 0.72 * EX : 1) * Math.max(1, 1.1 * hh / w);   // back off in a narrow stage so everything stays in frame
+  const eye = [target[0] + d*Math.cos(pitch)*Math.cos(yaw), target[1] + d*Math.cos(pitch)*Math.sin(yaw), target[2] + d*Math.sin(pitch)];
+  const mvp = m4mul(m4persp(FOV, w / hh, d * 0.02, d * 10), m4look(eye, target, [0, 0, 1]));
+  VIEWCAM = {eye, target: target.slice(), ar: w / hh};
+  gl.uniformMatrix4fv(UL.uMVP, false, mvp);
+  gl.uniform3f(UL.uEye, eye[0], eye[1], eye[2]); gl.uniform3f(UL.uOff, 0, 0, 0); gl.uniform1f(UL.uA, 1); gl.uniform1f(UL.uSpec, 0);
+  const uF = UL.uFlat, uC = UL.uCol;
+  gl.disableVertexAttribArray(1); gl.vertexAttrib3f(1, 0, 0, 1); gl.enableVertexAttribArray(0);
+  if (S.view === 'robot'){ drawRobot(); return; }
+  if (bedN){
+    gl.uniform1i(uF, 0); gl.uniform3f(uC, 0.27, 0.25, 0.22);
+    gl.bindBuffer(gl.ARRAY_BUFFER, BEDBUF); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, bedN);
+    gl.uniform1i(uF, 1); gl.uniform3f(uC, 0.78, 0.96, 0.2);
+    gl.bindBuffer(gl.ARRAY_BUFFER, LINEBUF); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, lineN);
+  }
+  gl.uniform1i(uF, 0); gl.enableVertexAttribArray(1);
+  for (const o of OBJ){
+    gl.uniform3f(uC, o.col[0], o.col[1], o.col[2]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.n); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, o.count);
+  }
+}
+const shown = p => !p.when || p.when === S.cover;
+function drawRobot(){
+  const uF = UL.uFlat, uC = UL.uCol;
+  gl.depthMask(false); gl.uniform1i(uF, 1);
+  gl.uniform3f(uC, 0.9, 0.8, 0.6); gl.uniform1f(UL.uA, 0.035);
+  gl.bindBuffer(gl.ARRAY_BUFFER, FLOOR.g); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, FLOOR.gn);
+  gl.uniform3f(uC, 0.79, 0.64, 0.36); gl.uniform1f(UL.uA, 0.3);
+  gl.bindBuffer(gl.ARRAY_BUFFER, FLOOR.l); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, FLOOR.ln);
+  gl.uniform3f(uC, 0, 0, 0); gl.uniform1f(UL.uA, 0.075);
+  gl.bindBuffer(gl.ARRAY_BUFFER, FLOOR.s); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, FLOOR.sn);
+  gl.depthMask(true); gl.uniform1f(UL.uA, 1); gl.enableVertexAttribArray(1);
+  const pulse = Math.exp(-(performance.now() - selT) / 260);   // a short flash when a part is picked, then its true color
+  const one = o => {
+    const p = o.part;
+    gl.uniform3f(UL.uOff, p.ex[0] * EX, p.ex[1] * EX, p.ex[2] * EX);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.n); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, o.count);
+  };
+  gl.uniform1i(uF, 0);
+  for (const o of RB){
+    const p = o.part; if (p.glass || !shown(p)) continue;
+    let c = p.g && COL[p.g] ? COL[p.g].cur : p.fix || [0.5, 0.5, 0.5];
+    const k = p.g && p.g === S.sel ? 0.6 * pulse : p.g && p.g === S.hover ? 0.16 : 0;
+    if (k) c = [c[0] + (0.78 - c[0]) * k, c[1] + (0.96 - c[1]) * k, c[2] + (0.2 - c[2]) * k];
+    gl.uniform3f(uC, c[0], c[1], c[2]); gl.uniform1f(UL.uSpec, p.spec);
+    one(o);
+  }
+  gl.uniform1i(uF, 2); gl.depthMask(false);
+  for (const o of RB){
+    const p = o.part; if (!p.glass || !shown(p)) continue;
+    const t = own(TINTS, S.tint) ? TINTS[S.tint] : TINTS.clear, k = p.g === S.sel ? 0.3 * pulse : p.g === S.hover ? 0.1 : 0;
+    gl.uniform3f(uC, t[0] + (0.78 - t[0]) * k, t[1] + (0.96 - t[1]) * k, t[2] + (0.2 - t[2]) * k); gl.uniform1f(UL.uA, t[3] + k * 0.5);
+    one(o);
+  }
+  gl.depthMask(true); gl.uniform1f(UL.uA, 1); gl.uniform3f(UL.uOff, 0, 0, 0);
+}
+/* one animation loop, running only while something moves: slow spin, color fade, take-apart, the pulse on the picked part */
+function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+function frame(t){
+  raf = 0;
+  const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
+  let more = false;
+  if (S.view === 'robot'){
+    if (S.spin && !dragging && !S.sel && !S.hover && !REDUCED){ CAM.robot.yaw += dt * 0.22; more = true; }
+    const ex = S.explode ? 1 : 0;
+    if (Math.abs(EX - ex) > 0.003){ EX += (ex - EX) * Math.min(1, dt * 7); more = true; } else EX = ex;
+    for (const g of Object.keys(COL)){
+      const c = COL[g];
+      for (let i = 0; i < 3; i++){ const df = c.tgt[i] - c.cur[i]; if (Math.abs(df) > 0.004){ c.cur[i] += df * Math.min(1, dt * 10); more = true; } else c.cur[i] = c.tgt[i]; }
+    }
+    const sh = S.sel ? 1 : 0;
+    if (Math.abs(SH - sh) > 0.003){ SH += (sh - SH) * Math.min(1, dt * 8); more = true; } else SH = sh;
+    if (S.sel && performance.now() - selT < 1400) more = true;
+  }
+  draw3D();
+  if (more) kick();
+}
+/* which part is under the pointer: a ray from the eye against the robot's triangles (a few thousand, so a plain loop) */
+function pick(cx, cy){
+  if (!VIEWCAM || S.view !== 'robot') return undefined;
+  const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return undefined;
+  const nx = (cx - r.left) / r.width * 2 - 1, ny = 1 - (cy - r.top) / r.height * 2, e = VIEWCAM.eye, tg = VIEWCAM.target;
+  const nz = v => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+  const cr = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const f = nz([tg[0] - e[0], tg[1] - e[1], tg[2] - e[2]]), rt = nz(cr(f, [0, 0, 1])), up = cr(rt, f), th = Math.tan(FOV / 2);
+  const d = nz([f[0] + rt[0] * nx * th * VIEWCAM.ar + up[0] * ny * th, f[1] + rt[1] * nx * th * VIEWCAM.ar + up[1] * ny * th, f[2] + rt[2] * nx * th * VIEWCAM.ar + up[2] * ny * th]);
+  let best = Infinity, hit;
+  for (const p of ROBOT.parts){
+    if (!shown(p)) continue;
+    const a = p.pos, ox = e[0] - p.ex[0] * EX, oy = e[1] - p.ex[1] * EX, oz = e[2] - p.ex[2] * EX;
+    for (let i = 0; i < a.length; i += 9){
+      const e1x = a[i+3]-a[i], e1y = a[i+4]-a[i+1], e1z = a[i+5]-a[i+2], e2x = a[i+6]-a[i], e2y = a[i+7]-a[i+1], e2z = a[i+8]-a[i+2];
+      const px = d[1]*e2z - d[2]*e2y, py = d[2]*e2x - d[0]*e2z, pz = d[0]*e2y - d[1]*e2x, det = e1x*px + e1y*py + e1z*pz;
+      if (det > -1e-9 && det < 1e-9) continue;
+      const inv = 1 / det, tx = ox - a[i], ty = oy - a[i+1], tz = oz - a[i+2], u = (tx*px + ty*py + tz*pz) * inv;
+      if (u < 0 || u > 1) continue;
+      const qx = ty*e1z - tz*e1y, qy = tz*e1x - tx*e1z, qz = tx*e1y - ty*e1x, v = (d[0]*qx + d[1]*qy + d[2]*qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      const t = (e2x*qx + e2y*qy + e2z*qz) * inv;
+      if (t > 0.01 && t < best){ best = t; hit = p; }
+    }
+  }
+  return hit;
+}
+let dragging = false, lx = 0, ly = 0, moved = 0, hoverT = 0;
+cv.addEventListener('pointerdown', e => { dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId); });
+const endDrag = () => { dragging = false; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', e => {
+  const tap = dragging && moved < 6; endDrag();
+  if (tap && S.view === 'robot'){ const p = pick(e.clientX, e.clientY); selectPart(p && p.g ? p.g : null); }
+});
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('lostpointercapture', endDrag);
+/* WebGL context loss (GPU reset, too many contexts): stop drawing, then rebuild everything on restore */
+cv.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); gl = null; prog = null; UL = null; OBJ = []; RB = []; FLOOR = null; BEDBUF = null; LINEBUF = null; bedN = 0; lineN = 0;
+  flash('w', 'The 3D view lost its WebGL context; it comes back when the browser restores it. Everything else still works.');
+});
+cv.addEventListener('webglcontextrestored', () => { if (initGL()) uploadScene(); });
+cv.addEventListener('pointermove', e => {
+  const c = camOf();
+  if (dragging){
+    moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
+    c.yaw -= (e.clientX - lx) * 0.008; c.pitch = Math.max(-0.2, Math.min(1.55, c.pitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+    if (moved >= 6 && S.view === 'robot' && S.spin){ S.spin = false; renderTitle(); }
+    $('tip').classList.add('hide'); draw3D(); return;
+  }
+  if (S.view !== 'robot' || e.pointerType === 'touch' || hoverT) return;
+  const x = e.clientX, y = e.clientY;
+  hoverT = setTimeout(() => {
+    hoverT = 0;
+    const p = pick(x, y), tip = $('tip'), r = $('stage').getBoundingClientRect();
+    setHover(p && p.g ? p.g : null); cv.classList.toggle('hot', !!(p && p.g));
+    if (!p){ tip.classList.add('hide'); return; }
+    tip.replaceChildren(...[p.g ? (p.glass ? 'Clear top cover' : friendly(p.g)) : p.name, p.g ? h('b', {text: '  tap to recolor'}) : null].filter(Boolean));
+    tip.style.left = (x - r.left) + 'px'; tip.style.top = (y - r.top) + 'px'; tip.classList.remove('hide');
+  }, 40);
+});
+cv.addEventListener('pointerleave', () => { $('tip').classList.add('hide'); setHover(null); });
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); const c = camOf(), rb = S.view === 'robot';
+  c.dist = Math.max(rb ? 150 : 20, Math.min(rb ? 1200 : 20000, c.dist * Math.exp(e.deltaY * 0.001))); draw3D();
+}, {passive: false});
+
+/* ---------- top view (2D canvas) ---------- */
+const tc = $('top');
+function drawTop(){
+  if (S.view !== 'top') return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = tc.clientWidth, hh = tc.clientHeight;
+  if (!w || !hh) return;
+  tc.width = Math.round(w * dpr); tc.height = Math.round(hh * dpr);
+  const ctx = tc.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, hh);
+  const L = layout(); if (!L.length) return;
+  const W = S.bed.W, D = S.bed.D, A = areaOf();
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const l of L){ x0 = Math.min(x0, l.ox); x1 = Math.max(x1, l.ox + W); y0 = Math.min(y0, l.oy); y1 = Math.max(y1, l.oy + D); }
+  const pad = 30, sc = Math.min((w - 2 * pad) / (x1 - x0), (hh - 2 * pad - 14) / (y1 - y0));
+  const X = x => pad + (x - x0) * sc + ((w - 2 * pad) - (x1 - x0) * sc) / 2, Y = y => hh - pad - (y - y0) * sc;
+  for (const {pi, ox, oy} of L){
+    const p = R.plates[pi], c = rgb(p.hex);
+    ctx.fillStyle = '#2b2925'; ctx.strokeStyle = '#4a453b'; ctx.lineWidth = 1;
+    ctx.fillRect(X(ox), Y(oy + D), W * sc, D * sc); ctx.strokeRect(X(ox), Y(oy + D), W * sc, D * sc);
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(198,244,50,.6)';
+    ctx.strokeRect(X(ox + A.cx - A.w / 2), Y(oy + A.cy + A.h / 2), A.w * sc, A.h * sc); ctx.setLineDash([]);
+    if (!p.paths) p.paths = topPaths(p);
+    ctx.save(); ctx.translate(X(ox), Y(oy)); ctx.scale(sc, -sc);
+    p.paths.forEach((path, b) => { const s = 0.45 + 0.55 * (b + 0.5) / p.paths.length;
+      const ch = v => Math.min(255, (v + 0.14) * s * 255 | 0);   // small lift so black parts stand out from the bed
+      ctx.fillStyle = 'rgb(' + ch(c[0]) + ',' + ch(c[1]) + ',' + ch(c[2]) + ')'; ctx.fill(path); });
+    ctx.restore();
+    ctx.fillStyle = '#ece6d8'; ctx.font = '11px ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace';
+    const full = 'P' + pad2(p.n) + ' ' + p.m + ' ' + p.c + ' · ' + p.grams.toFixed(1) + ' g';   // short label when the bed is drawn narrow
+    ctx.fillText(ctx.measureText(full).width <= W * sc ? full : 'P' + pad2(p.n), X(ox), Y(oy + D) - 6);
+  }
+}
+function topPaths(p){   // triangles facing up, bucketed by slope for shading
+  const B = 6, paths = []; for (let i = 0; i < B; i++) paths.push(new Path2D());
+  for (const o of p.objs){
+    const t = o.tri;
+    for (let i = 0; i < t.length; i += 9){
+      const ux = t[i+3]-t[i], uy = t[i+4]-t[i+1], vx = t[i+6]-t[i], vy = t[i+7]-t[i+1];
+      const nz = ux*vy - uy*vx; if (nz <= 0) continue;
+      const uz = t[i+5]-t[i+2], vz = t[i+8]-t[i+2], nx = uy*vz-uz*vy, ny = uz*vx-ux*vz;
+      const b = Math.min(B - 1, Math.floor(nz / Math.hypot(nx, ny, nz) * B));
+      const q = paths[b]; q.moveTo(t[i], t[i+1]); q.lineTo(t[i+3], t[i+4]); q.lineTo(t[i+6], t[i+7]); q.closePath();
+    }
+  }
+  return paths;
+}
+function setView(v){
+  S.view = v; if (v !== 'robot') S.shopView = v;
+  for (const b of $('viewSeg').children) b.classList.toggle('on', b.dataset.v === v);
+  cv.classList.toggle('hide', v === 'top'); tc.classList.toggle('hide', v !== 'top');
+  for (const el of document.querySelectorAll('.tools .v3d')) el.classList.toggle('hide', v !== '3d');   // spin/zoom controls mean nothing in TOP VIEW
+  if (v === 'top') drawTop(); else { draw3D(); kick(); }
+}
+
+/* ---------- wiring ---------- */
+buildTabs(); loadPrefs();
+for (const b of $('viewSeg').children) b.addEventListener('click', () => setView(b.dataset.v));
+$('plateSel').addEventListener('change', e => { const v = parseInt(e.target.value, 10); S.plate = Number.isInteger(v) && v >= 0 && v < R.plates.length ? v : -1; renderAll(); uploadScene(); });
+$('vIso').addEventListener('click', () => { CAM.plate.yaw = -2.1; CAM.plate.pitch = 0.75; setView('3d'); });
+$('vTop').addEventListener('click', () => { CAM.plate.yaw = -Math.PI / 2; CAM.plate.pitch = 1.55; setView('3d'); });
+$('vFront').addEventListener('click', () => { CAM.plate.yaw = -Math.PI / 2; CAM.plate.pitch = 0.06; setView('3d'); });
+const CAMS = {q: [0.78, 0.24], s: [Math.PI / 2, 0.04], f: [0, 0.06], t: [0.0001, 1.5]};
+for (const b of $('camBox').querySelectorAll('[data-cam]')) b.addEventListener('click', () => {
+  const v = CAMS[b.dataset.cam]; if (!v) return;
+  CAM.robot.yaw = v[0]; CAM.robot.pitch = v[1]; CAM.robot.dist = 340; S.spin = false; renderTitle(); kick(); });
+$('bSpin').addEventListener('click', () => { S.spin = !S.spin; renderTitle(); kick(); });
+$('bExplode').addEventListener('click', () => { S.explode = !S.explode; renderTitle(); kick(); });
+$('bShuffle').addEventListener('click', shuffle);
+$('bSave').addEventListener('click', saveTheme);
+$('bOpen').addEventListener('click', () => $('themeIn').click());
+$('bPic').addEventListener('click', savePicture);
+$('bReset').addEventListener('click', () => { S.useCustom = false; S.addOpen = false; savePrefs(); recompute(); });
+$('designName').addEventListener('input', e => {
+  const v = e.target.value, good = C.TNAME_RE.test(v); e.target.classList.toggle('badin', !good);
+  if (good && S.custom){ S.custom.name = v; savePrefs(); renderFoot(); } });
+for (const b of $('coverSeg').children) b.addEventListener('click', () => { setCover(b.dataset.c); if (b.dataset.c === 'clear') selectPart('shell'); });
+$('toShop').addEventListener('click', () => setMode('shop'));
+$('toDesign').addEventListener('click', () => setMode('design'));
+$('btnZip').addEventListener('click', exportZip);
+$('btnPlate').addEventListener('click', () => exportPlate(S.plate));
+$('fileIn').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('dirIn').addEventListener('change', e => { addFiles([...e.target.files].slice(0, 5000)); e.target.value = ''; });
+$('themeIn').addEventListener('change', e => { loadTheme(e.target.files[0]); e.target.value = ''; });
+$('buildNo').addEventListener('input', e => { S.build = e.target.value.trim(); later(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel) selectPart(null); });
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('drop').classList.remove('hide'); });
+window.addEventListener('dragleave', () => { if (--dragDepth <= 0){ dragDepth = 0; $('drop').classList.add('hide'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', async e => {
+  e.preventDefault(); dragDepth = 0; $('drop').classList.add('hide');
+  const dt = e.dataTransfer; if (!dt) return;
+  const design = [...dt.files].find(f => /\.json$/i.test(f.name));
+  if (design && ![...dt.files].some(f => /\.stl$/i.test(f.name))){ loadTheme(design); return; }
+  const roots = [...dt.items].map(i => i.webkitGetAsEntry ? i.webkitGetAsEntry() : null);   // must be read inside the event
+  S.panel = 'files'; showPanel(); setMode('shop');
+  if (!roots.some(Boolean)){ addFiles(dt.files); return; }
+  const out = [], b = {n: 0};
+  try { for (const r of roots) if (r) await walk(r, 0, out, b); } catch (err){ flash('e', 'Could not read the dropped folder.'); }
+  addFiles(out);
+});
+window.addEventListener('resize', () => { draw3D(); drawTop(); });
+$('panels').addEventListener('focusout', () => setTimeout(() => { if (renderPanel.stale){ renderPanel.stale = false; renderAll(); } }, 0));
+$('buildTag').textContent = 'BUILD ' + APP_BUILD;
+if (!initGL()) flash('w', 'This browser will not give up a WebGL context, so the 3D robot cannot be shown. Styles, colors and saving still work.');
+showPanel();
+setMode('design');
+recompute();
+</script>
+</body></html>
