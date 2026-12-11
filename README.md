@@ -18,6 +18,8 @@ GANTREL shows a 3D model of the robot and repaints it as you choose. The list ha
 
 The robot on screen is drawn by the app itself, in code, from outlines, turned profiles and hole positions taken from the robot's CAD. The printed parts carry their real mounting features (pockets, pilots, screw holes) and the fasteners are drawn in place at real size, so the picture can be used to see where things go. It is still a drawing, not the part files: what is simplified or not sourced is listed under "Real parts in place" below.
 
+**Option A test body (2026-12-11).** The robot is drawn with the option A test body: the side panels, legs and wheels sit 6.15 mm further out a side, so the wheels are 12.3 mm further apart (tire center planes 123.5 mm apart, was 111.2; 160.8 mm over the wheel rings, was 148.5), the hips are 1.64 mm lower (hip axis Z 61.77), two Feetech STS3215 hip servos stand back to back in a printed cradle (build 2026-12-11.13) that takes the place of BodyBase and MotorBase, the bottom panel is one wider plate and the side panels are the option A panels (build 2026-12-11.12), each thigh is one piece (build 2026-12-11.10) instead of a thigh and a thigh cover, and the calves are build 2026-12-11.6 (motor holes two on the 16 mm circle and two on the 19 mm circle, four M2.5 motor screws a side). The top deck, the top shell and the clear cover are not redesigned for the wider body yet: they are drawn as before, narrower than the body. The page says so in one line under the robot (with a DETAILS button that unfolds a short summary), in one line in the deck and top cover color trays, and in full in the PRINT FILES drawer. The print files list the body and legs as drawn (see "Print files"): the cradle, the bottom panel and side panels of the test builds, the one-piece thighs and the calves 2026-12-11.6; MotorBase and the two-piece thighs are not parts of this body and are not printed. The one-piece thigh is the Upper legs part: it is drawn in the color the designs gave the thigh cover (the upper leg part the robot showed before), so every design keeps its look, and that one color is the color its two files are plated in. The deck plate, the top shell and the FuseClip are still the files of the robot as built. The floor is drawn at the tire bottom (Z -1.64 with the lower hips).
+
 ## The customizer
 
 | Area | What it does |
@@ -44,7 +46,7 @@ FULL SHELL (a printed shell over the whole top of the body) is not in this relea
 
 ## Clear top cover
 
-The clear cover is a concept: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. It takes the place of the printed top shell and rests on both side panel tops. It is not yet fitted to the robot as built (see the table above). The cover and its mold are modeled as build 2026-12-10.32 (ClearCover and CoverMold, STL and STEP); they are not included here. Print the mold and vacuum form the sheet over it. While CLEAR is chosen the print files leave the printed top shell (TopShellRaised) out of the plates.
+The clear cover is a concept: a clear PETG sheet, 0.75 mm, vacuum formed over a 3D-printed or CNC-cut mold, using a vacuum pump or a vacuum made from shop air. It takes the place of the printed top shell. It is not yet fitted to the robot as built (see the table above) and not yet matched to the wider option A body: its edge is 4.15 mm inside the side panels, so it no longer rests on the side panel tops. The cover and its mold are modeled as build 2026-12-10.32 (ClearCover and CoverMold, STL and STEP); they are not included here. Print the mold and vacuum form the sheet over it. While CLEAR is chosen the print files leave the printed top shell (TopShellRaised) out of the plates.
 
 ## Wheel ring (Star)
 
@@ -54,9 +56,9 @@ The wheel ring has one style, **Star** (build 2026-12-10.48). It is drawn in the
 |---|---|---|---|
 | **STAR** | 2026-12-10.48 | 11.28 g | six spokes, one screw on each; six deep V windows between them, open at the rim |
 
-The ring is drawn by the app from its dimensions (turned outline, trough depth table, wall slopes, hole circle), 1,032 triangles per ring; no mesh is copied. Checked against the Star STL, sampled both ways: bounding box within 0.08 mm, mean surface distance 0.10 mm, worst point 0.34 mm, none over 0.5 mm. Not drawn exactly: the hidden underside is simplified (flat plane at 96.52 instead of the 96.2 land and relief, three-facet fillet), the skirt and bore are 18-sided, and the trough walls are straight between the sampled rings.
+The ring is drawn by the app from its dimensions (turned outline, trough depth table, wall slopes, hole circle), 1,320 triangles per ring; no mesh is copied. Checked against the Star STL, sampled both ways: bounding box within 0.08 mm, mean surface distance 0.07 mm, worst point 0.32 mm, none over 0.5 mm. Not drawn exactly: the hidden underside is simplified (flat plane at 96.52 instead of the 96.2 land and relief, three-facet fillet), the skirt and bore are 36-sided (18 before 2026-12-11), and the trough walls are straight between the sampled rings.
 
-The ring's face plane is 1.65 mm further out than the old clamp ring's (|Y| 74.25 instead of 72.6), so the robot is 3.3 mm wider (148.5 over the rings) and the ring screws stand on the new face: M3x16 ISO 4762 with an ISO 7089 M3 steel washer (drawn 7 x 0.5, flat on the ring face, clear of the Star windows), the drawn thread 1.5 mm longer so its tip stays in the heat-set insert. The take-apart offset of the rings, screws and inserts is unchanged.
+The ring's face plane is 1.65 mm further out than the old clamp ring's (|Y| 74.25 instead of 72.6), so the robot is 3.3 mm wider (148.5 over the rings on the present body; 160.8 on the option A body) and the ring screws stand on the new face: M3x16 ISO 4762 with an ISO 7089 M3 steel washer (drawn 7 x 0.5, flat on the ring face, clear of the Star windows), the drawn thread 1.5 mm longer so its tip stays in the heat-set insert. The take-apart offset of the rings, screws and inserts is unchanged.
 
 **Print files:** the ring group asks for `Ring_2026-12-10.48_Star.stl` twice instead of the ring in the hub file.
 
@@ -76,7 +78,9 @@ PRINT FILES, at the top right, is the second step for people who print the robot
 
 **Matching**
 - Names compared without case, spaces, underscores or hyphens
-- A different build number of the same part matches (`DeckPlate_2026-12-07.1.stl` stands in for `DeckPlate_2026-12-05.8_ACCEPTED.stl`); the newest build wins
+- A file with exactly the expected name is used first, even when a newer build of the same part is also loaded
+- A different build number of the same part matches when no file has the expected name (`DeckPlate_2026-12-07.1.stl` stands in for `DeckPlate_2026-12-05.8_ACCEPTED.stl`, and the file's line says so); among several such files the newest build is used. This also holds for an older build: check the "stands in" note before printing
+- The cradle, the thighs and the calves each have a second file, `<name>_PRINT_with_supports.stl`: the same part with its modeled break-away supports. Either file fills the part's slot; the one with supports is used first when both are loaded
 - Builds marked FAILED or SUPERSEDED are never picked on their own; assign them by hand if you mean it
 - The hub file is split into connected shells; the hub and its support tube stay together (the clamp ring in that file is not printed any more: the Star ring replaces it)
 
@@ -112,9 +116,23 @@ Weights are 100 % infill estimates for comparing designs, not a substitute for s
 
 ## Parts that are not printed
 
-The motors, the hip servos, the circuit boards, the battery, the tires, the fasteners and the metal parts are drawn in fixed colors and are never part of a design or the print files. The wheel motor is drawn as the KH866 2208 and the hip servos as the Feetech STS3032 at their CAD sizes. The circuit boards are drawn as green PCBs from each maker's own drawing or board files where one exists (SimpleFOC Mini, the Pololu regulators and power switch, the Adafruit AS5600); the GY-521 and ESP32 boards have no maker drawing and are drawn from seller listings and photos. The battery and the fuse holder are placeholders at the sizes in the robot's CAD. TAKE APART shows them all; each piece moves with the part that holds it.
+The motors, the hip servos, the circuit boards, the battery, the tires, the fasteners and the metal parts are drawn in fixed colors and are never part of a design or the print files. The wheel motor is drawn as the KH866 2208 at its CAD size. The hip servos are the Feetech STS3215 (case 45.22 x 24.72, output 10.11 from the front end), drawn in layers from the maker's STEP, with the stock metal horn (D19.96 x 1.75, 3.0 overall) on each. The circuit boards are drawn as green PCBs from each maker's own drawing or board files where one exists (SimpleFOC Mini, the Pololu regulators and power switch, the Adafruit AS5600); the GY-521 and ESP32 boards have no maker drawing and are drawn from seller listings and photos. The battery and the fuse holder are placeholders at the sizes in the robot's CAD. TAKE APART shows them all; each piece moves with the part that holds it.
 
 ## Open items
+
+**Print files of the option A body.** The part groups are the parts drawn:
+
+| Part group | Files |
+|---|---|
+| Cradle (BodyBase) | `Cradle_BodyBase_optionA_TEST_2026-12-11.13.stl` or `..._PRINT_with_supports.stl` |
+| Bottom panel | `BottomPanel_optionA_TEST_2026-12-11.12.stl` |
+| Side panels L/R | `SidePanel_L_optionA_TEST_2026-12-11.12.stl`, `SidePanel_R_optionA_TEST_2026-12-11.12.stl` |
+| Thighs L/R (the Upper legs color) | `Thigh_OnePiece_L_2026-12-11.10.stl`, `Thigh_OnePiece_R_2026-12-11.10.stl`, or their `..._PRINT_with_supports.stl` files |
+| Calves v2 L/R | `Calf_L_v2_2026-12-11.6.stl`, `Calf_R_v2_2026-12-11.6.stl`, or their `..._PRINT_with_supports.stl` files |
+
+They are sliced at 0.2 mm layers, 5 walls, 5 top / 5 bottom, 60 % gyroid, slicer supports off; for the cradle, thighs and calves print the file with supports. MotorBase and the two-piece thighs (Thigh, Thigh cover) are not part groups any more. A saved design file still names a color for them, so files saved earlier open as before; those two colors are not used. The rods, column covers, hubs, wheel rings, magnet holders, deck plate, top shell and FuseClip files are unchanged.
+
+**Option A body, not yet matched.** The deck, top shell and clear cover keep their present size on the wider body (see Overview). Also open: the deck plate has no screws into this body (the cradle has no deck screw holes yet), the FuseClip is drawn in place with no screws (no holes for it on the new bottom panel), the top shell rest pads meet the cradle rails by about 0.37 mm, and the rod top pivot screw on the side panel is not yet designed for this body and not drawn (the cradle's front post now stands behind the pivot hole). The FuseClip has no fastening holes on bottom panel 2026-12-11.12. Screw lengths for the side panel, servo mount, horn and bottom panel screws are not sourced.
 
 **Deck layout not final.** The three perfboards are drawn at their real sizes (PB_PWR 20.32 x 15.24, PB_SIG 25.40 x 12.70, PB_I2C 15.24 x 20.32) with their real parts. Where they go is not decided: the app shows one draft layout (PB_PWR and PB_SIG standing at the rear edge, PB_I2C on a carrier over the IMU) with draft supports. The placement is one table in the code (`DECK_SPOTS`; `DECK_LAYOUT` picks one).
 
@@ -128,37 +146,39 @@ Front = CAD +X = the app's FRONT button. The checks below were run on the projec
 
 | Part | Box | CAD surface off | Largest | Holes | Drawn how |
 |---|---|---|---|---|---|
-| BodyBase | 0.00 | 42.5 % -> 2.2 % | 2.1 | within 0.1 on its 14 axes | Five slabs of one CAD profile, ear pockets, drilled cross holes. Not drawn: three R3 reliefs in the lower rear chamfer, R1 pocket fillets |
-| MotorBase | 0.00 | 15.3 % -> 0.0 % | 0.09 | 0.09 | CAD plan outline, shaft openings through the 2.75 plate, ear pilots, three D2.3 holes |
+| Cradle (option A, .13) | 0.00 | new: 0.0 % | 0.36 | 0.23 (vertical D1.6 pilots drawn square) | 17 layers of STEP sections across Y, both halves; front post reliefs R11.80 and R12.20 for the thigh hub ring |
+| Bottom panel (option A) | 0.00 | new: 0.0 % | 0.06 | 0.06 | One 2.0 plate from its STEP section, holes and slots |
+| Side panel L / R (option A) | 0.01 | new: 0.0 % | 0.26 | 0.05 | 3 layers of STEP sections: plate, countersink steps, servo boss pads; D23.80 hip opening |
 | Hub 1 / 2 | 0.01 | 7.9 % -> 1.4 % | 0.51 | 0.08 | Turned profiles plus the real floor, bore, rotor-screw and insert holes |
 | DeckPlate | 0.00 | 39 % -> 6.7 % | 3.5 | 0.23 (rear holes drawn 0.6 short) | Real 1.6 plate, ears with the R1.10 slot (X 26.65..27.45), driver bosses. Tray and ribs still simplified (the deck changes with the layout pick) |
-| Thigh cover L / R | 0.02 | 51 % -> 0.0 % | 0.60 | round holes within 0.1 (fillet faces 0.27) | 10 layers of CAD outlines |
-| Thigh L / R | 0.00 | 23 % -> 0.0 % | 0.49 | 0.10 | 6 layers of CAD outlines (horn pocket, D1.7 pilots) |
-| Calf L / R | 0.01 | 14 % -> 0.2 % | 0.85 | 0.33 (round holes 0.12) | 17 layers of CAD outlines; D1.75 pilot by the LED on the R calf |
+| Thigh L / R, one piece (2026-12-11.10) | 0.01 | new: 0.0 % | 0.64 | 0.46 (knee bearing seat edge; D1.2 pilots 0.2) | 17 layers of STEP sections (hub ring, horn pocket, knee seat) |
+| Calf L / R (2026-12-11.6) | 0.02 | 0.3 % | 0.84 | 0.81 (concave R1.0 fillets of the struts, which the layers do not draw; the four D3.0 motor holes 0.08) | 17 layers of sections of the build .6 STEP; motor holes two on the 16 mm and two on the 19 mm circle; D1.75 pilot by the LED on the R calf |
 | FuseClip | 0.00 | 18 % -> 0.0 % | 0.30 | 0.06 | CAD sections, sloped wall; stands clear of the belly panel |
 | TopShellRaised | 0.00 | 9.4 % -> 3.1 % | 0.93 | 0.08 | Lug core bottom at Z 92.81, D4.5 lug holes, D1.7 pilots |
 | Star ring | 0.08 | mean 0.10 mm | 0.34 | 0.00 (holes D3.4 not sampled) | Drawn from its dimensions; checked against its STL |
 
-Layered parts have hidden faces inside (between layers); they do not show and are not counted above.
+Layered parts have hidden faces inside (between layers); they do not show and are not counted above. The leg parts (rods, calves, hubs, column covers, Star ring) are drawn as before and moved with the option A legs; they were checked against the present CAD moved the same way (6.15 out, 1.64 down) and their figures are unchanged.
 
-**Fasteners and small parts drawn:** 12 wheel ring M3x16 + ISO 7089 M3 washers (7 x 0.5) and 12 heat-set inserts; 6 hub rotor M2x4 + washers; 4 motor-to-calf M2.5; side panel M2x16, M2x20, M2x4 and the countersunk pivot screw (both sides); 3 Column_3 standoffs + 3 M2x16; 2 Column_2 standoffs; 16 thigh-to-flange screws; belly panel screws, column nuts and the FuseClip M2x16; deck ear washers and rear deck screws; the cover stacks; 2 encoder magnets. Head and washer sizes are ISO / DIN standard sizes, not project data.
+**Fasteners and small parts drawn:** 12 wheel ring M3x16 + ISO 7089 M3 washers (7 x 0.5) and 12 heat-set inserts; 6 hub rotor M2x4 + washers; 8 motor-to-calf M2.5 (4 a side, calf 2026-12-11.6); 5 countersunk M2 side panel screws a side (3 into the cradle, 2 into the servo); 4 horn screws a side; 2 Column_2 standoffs; bottom panel screws and column nuts; deck ear washers; the cover stacks; 2 encoder magnets. Head and washer sizes are ISO / DIN standard sizes, not project data.
 
 **Not sourced, flagged:**
 - Leg cables are not drawn: no document gives a path through the leg (only the deck-edge corridors and the calf groove are described).
-- Motor-to-calf screws: length and head type (a socket head is drawn). Thigh-to-flange screws: spec (drawn as M2x4 from the hole sizes). Servo horn center screw, thigh cover screws and the driver-board bolts are not drawn. MotorBase M2x16 and servo ear screw head types.
+- Motor-to-calf screws: length (a D4.5 x 2.5 socket head is drawn, the head the calf .6 pockets are sized for). The 90 degrees between the motor's two hole pairs is assumed in calf .6, not measured. Thigh-to-flange screws: spec (drawn as M2x4 from the hole sizes). Servo horn center screw (M3 inferred) and the driver-board bolts are not drawn. Servo cable and connector: not drawn (placeholder windows in the case).
 - The draft deck layout against the deck as printed: the rear rail and the standing boards touch the rear deck screw heads (0.2 to 1 mm), and one draft post stands on an old wall of DeckPlate .8. Shown, not hidden.
 
-**Triangle limit: 80,000.** All drawn parts as built are 58,235 triangles at start; with the two Star rings built (the design cards need them, so this happens at start) 60,299. The parts of the cover that is not offered are not built at all (building them would bring the total to 70,903). About 59,500 triangles are on screen at a time with one cover. Repeated screws share two low-polygon shapes and are merged into one triangle list per holder (173 draw calls with one cover).
+**Triangle limit: 80,000.** All drawn parts as built are 64,487 triangles at start (option A with calf .6, 2026-12-11; was 62,995 before option A); with the two Star rings built (the design cards need them, so this happens at start) 67,127. The parts of the cover that is not offered are not built at all (building them would bring the total to 77,811). The one-piece thighs are 6,903 triangles each. About 65,100 triangles are on screen at a time with one cover. Repeated screws share two low-polygon shapes and are merged into one triangle list per holder (173 draw calls with one cover).
 
-Frame times, 60 frames each with the robot turning (measured at an earlier, equal-size build; the on-screen count is within a few hundred triangles):
+**Shading (2026-12-11):** the robot's opaque parts are lit with crease-angle normals, made once when the page starts: faces that meet at less than 38 degrees share their corner normals, so turned and curved surfaces read round, while sharper edges stay sharp. Positions are unchanged. Round parts got more sides at the same time: tire 48 to 72, wheel motor 32 to 44, column covers 28 to 48, magnet holders 16 to 32, screw heads 8 to 12 and washers 10 to 16, Star ring bore and skirt 18 to 36 (about 5,300 triangles more on screen). The normals cost about 90 ms once at start on a desktop CPU (about 390 ms with the CPU 4x slower). Still stepped: the thighs, the cradle and the calves are stacks of flat sections at fixed levels, so their sloped and rounded faces show as steps; smoothing cannot remove a step. The printed-plate preview keeps flat shading.
 
-| Median frame time, ms (p95) | Now, 70,687 triangles | x 2, 141,374 | x 4, 282,748 |
+Frame times, 60 frames each with the robot turning (option A build, 2026-12-11, measured before the calf of build .6 and its four motor screws a side added 346 triangles, and not measured again since: 65,921 triangles on screen, 160 draw calls; the build before it, measured the same day on the same machine, in brackets: 64,775 on screen, 173 draw calls):
+
+| Median frame time, ms (p95) | Now, 66,781 triangles | x 2, 154,930 | x 4, 309,860 |
 |---|---|---|---|
-| GPU (GTX 1080), 1280 x 800 | 2.4 (8.9) | 3.7 (8.2) | 2.4 (12.1) |
-| GPU, phone-like 390 x 844, CPU 4x slower | 5.5 (91) | 5.7 (56) | 7.4 (66) |
-| No GPU (software WebGL), 1280 x 800 | 155 (187) | 234 (264) | 392 (421) |
-| No GPU, phone-like 390 x 844, CPU 4x slower | 165 (191) | 273 (322) | 479 (525) |
+| GPU (GTX 1080), 1280 x 800 | 1.2 (1.4) [1.3 (2.1)] | 1.3 (1.6) [1.2 (1.6)] | 1.5 (1.9) [1.5 (1.9)] |
+| GPU, phone-like 390 x 844, CPU 4x slower | 2.7 (3.3) [2.8 (3.9)] | 3.4 (4.0) [3.3 (3.9)] | 4.3 (5.0) [4.3 (5.1)] |
+| No GPU (software WebGL), 1280 x 800 | 162 (178) [164 (172)] | 250 (263) [250 (265)] | 445 (486) [410 (455)] |
+| No GPU, phone-like 390 x 844, CPU 4x slower | 140 (156) [132 (148)] | 231 (246) [218 (241)] | 423 (576) [401 (518)] |
 
-With a GPU the frame time does not grow with the triangle count up to 283,000, so 80,000 keeps a smooth frame rate with more than three times headroom. Without a GPU the view runs at about 6 frames a second; each 10,000 triangles cost about 13 to 17 ms. Not measured: a real phone GPU (the GPU run used a desktop card with the CPU throttled).
+With a GPU the frame time does not grow with the triangle count up to 310,000, so 80,000 keeps a smooth frame rate with more than three times headroom. Without a GPU the view runs at about 6 to 7 frames a second; each 10,000 triangles cost about 10 to 13 ms. Not measured: a real phone GPU (the GPU run used a desktop card with the CPU throttled).
 
-**Left / right:** with Front = CAD +X, the part files and names ending in L are on the robot's RIGHT side (CAD +Z). File and part names are unchanged; the app shows the robot's true side in the part names ("Thigh cover, right" is the part from the file ending in L, drawn at CAD +Z). Print file names are unchanged.
+**Left / right:** with Front = CAD +X, the part files and names ending in L are on the robot's RIGHT side (CAD +Z). File and part names are unchanged; the app shows the robot's true side in the part names ("Thigh, right (one piece)" is the part from the file ending in L, drawn at CAD +Z). Print file names are unchanged.
